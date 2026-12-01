@@ -88,6 +88,7 @@ export const AdminCreateReportModal = ({ modalDisclosure }: Props) => {
       }}
       content={{
         heading: "Create a report",
+        subheading: "Create a previous year’s report for a state or territory.",
         actionButtonText: submitting ? <Spinner size="md" /> : "Create",
         closeButtonText: "Cancel",
       }}
@@ -102,7 +103,8 @@ export const AdminCreateReportModal = ({ modalDisclosure }: Props) => {
         )}
         <Dropdown
           name="reportingYear"
-          label="Reporting year"
+          label="Which reporting year do you want to create?"
+          hint="Select a year."
           value={selectedYear}
           onChange={(e) => {
             setSelectedYear(e.target.value);
@@ -118,7 +120,8 @@ export const AdminCreateReportModal = ({ modalDisclosure }: Props) => {
         />
         <Dropdown
           name="state"
-          label="State or territory"
+          label="Which state or territory is this report for?"
+          hint="Auto-filters available states based on the reporting year."
           value={selectedState}
           disabled={!selectedYear}
           onChange={(e) => setSelectedState(e.target.value)}

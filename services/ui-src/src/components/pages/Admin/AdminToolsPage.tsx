@@ -65,7 +65,7 @@ export const AdminToolsPage = () => {
             Create a report
           </Button>
           <Text sx={sx.toolDescription}>
-            Create a report for a state or territory and reporting year.
+            Create previous year report for state users.
           </Text>
         </ListItem>
       </List>
