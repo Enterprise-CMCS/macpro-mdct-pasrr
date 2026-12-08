@@ -31,18 +31,12 @@ export const CreateReportModal = ({
   reportType,
   modalDisclosure,
   reportHandler,
-  reports,
+  latestReport,
 }: Props) => {
   if (!isReportType(reportType)) return null;
 
   const [errorAlert, setErrorAlert] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
-  // modal gets the latest report from the reports prop to determine if we are copying an existing report or creating a new one
-  const latestReport = reports.reduce<LiteReport | undefined>(
-    (latest, current) =>
-      !latest || current.created > latest.created ? current : latest,
-    undefined
-  );
 
   const { devDate } = useStore();
 
@@ -113,5 +107,5 @@ interface Props {
     onClose: () => void;
   };
   reportHandler: (reportType: string, activeState: string) => void;
-  reports: LiteReport[];
+  latestReport?: LiteReport;
 }

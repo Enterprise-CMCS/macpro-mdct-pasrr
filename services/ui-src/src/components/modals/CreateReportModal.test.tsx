@@ -37,7 +37,6 @@ const addModalComponent = (
         onClose: mockCloseHandler,
       }}
       reportHandler={mockReportHandler}
-      reports={[]}
     />
   </RouterWrappedComponent>
 );
@@ -105,7 +104,7 @@ describe("Test Copy Report Modal", () => {
     subTypeKey: "A1",
   } as LiteReport;
 
-  const modalWithReports = (reports: LiteReport[]) => (
+  const modalWithLatestReport = (latestReport?: LiteReport) => (
     <RouterWrappedComponent>
       <CreateReportModal
         activeState="AB"
@@ -115,13 +114,13 @@ describe("Test Copy Report Modal", () => {
           onClose: mockCloseHandler,
         }}
         reportHandler={mockReportHandler}
-        reports={reports}
+        latestReport={latestReport}
       />
     </RouterWrappedComponent>
   );
 
   test("Shows copy heading and text when a report exists", async () => {
-    render(modalWithReports([existingReport]));
+    render(modalWithLatestReport(existingReport));
     await waitFor(() =>
       expect(
         screen.getByRole("heading", {
@@ -135,8 +134,8 @@ describe("Test Copy Report Modal", () => {
   });
 
   test("Shows create heading after existing reports are removed", async () => {
-    const { rerender } = render(modalWithReports([existingReport]));
-    rerender(modalWithReports([]));
+    const { rerender } = render(modalWithLatestReport(existingReport));
+    rerender(modalWithLatestReport());
     await waitFor(() =>
       expect(
         screen.getByRole("heading", { name: "Create a PASRR Report" })
@@ -205,7 +204,6 @@ describe("Test CreateReportModal types", () => {
               onClose: mockCloseHandler,
             }}
             reportHandler={mockReportHandler}
-            reports={[]}
           />
         </RouterWrappedComponent>
       );
