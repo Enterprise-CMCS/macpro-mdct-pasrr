@@ -50,10 +50,16 @@ describe("<AdminToolsPage />", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Create a report" })
     );
-    expect(screen.getAllByText("Reporting year").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("State or territory").length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("Which reporting year do you want to create?").length
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("Which state or territory is this report for?").length
+    ).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByText("Reporting year")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Which reporting year do you want to create?")
+    ).not.toBeInTheDocument();
   });
 
   test("does not show notifications link for non-approver user", () => {
