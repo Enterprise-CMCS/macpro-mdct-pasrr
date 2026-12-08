@@ -1,7 +1,12 @@
 import { MockedFunction } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ReportStatus, ReportType, PasrrSubType } from "@pasrr/shared";
+import {
+  LiteReport,
+  ReportStatus,
+  ReportType,
+  PasrrSubType,
+} from "@pasrr/shared";
 import { useStore } from "utils";
 import { DevDashboardTools } from "./DevDashboardTools";
 
@@ -22,32 +27,32 @@ vi.mock("utils/api/requestMethods/report", () => ({
   deleteReportsForState: () => mockDeleteReportsForState(),
 }));
 
-const StateDashboardTools = (
+const mockReport: LiteReport = {
+  id: "mock-report-id",
+  state: "PA",
+  type: ReportType.PASRR,
+  created: 0,
+  status: ReportStatus.NOT_STARTED,
+  submissionCount: 0,
+  name: "mock-report",
+  subType: PasrrSubType.ANNUAL,
+  subTypeKey: "",
+  budgetPeriod: 0,
+  reportingYear: 2026,
+};
+
+const stateDashboardTools = (reports: LiteReport[]) => (
   <DevDashboardTools
     reportType={ReportType.PASRR}
     state={"PA"}
     reloadReports={mockReloadReports}
-    reports={[
-      {
-        id: "mock-report-id",
-        state: "PA",
-        type: ReportType.PASRR,
-        created: 0,
-        status: ReportStatus.NOT_STARTED,
-        submissionCount: 0,
-        name: "mock-report",
-        subType: PasrrSubType.ANNUAL,
-        subTypeKey: "",
-        budgetPeriod: 0,
-        reportingYear: 2026,
-      },
-    ]}
+    reports={reports}
   />
 );
 
 describe("Test DevTools component", () => {
   beforeEach(() => {
-    render(StateDashboardTools);
+    render(stateDashboardTools([mockReport]));
   });
   it("Mock selecting a date", async () => {
     const selectDate = screen.getByLabelText("select an open date");

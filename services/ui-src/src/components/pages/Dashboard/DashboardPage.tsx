@@ -271,6 +271,7 @@ export const DashboardPage = () => {
           onClose: createReportModalOnCloseHandler,
         }}
         reportHandler={reloadReports}
+        reports={reports}
       />
     </PageTemplate>
   );

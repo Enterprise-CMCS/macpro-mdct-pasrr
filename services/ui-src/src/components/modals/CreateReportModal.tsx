@@ -1,10 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Modal } from "components";
 import { Spinner, Flex, Text } from "@chakra-ui/react";
-import {
-  createReport,
-  getReportsForState,
-} from "utils/api/requestMethods/report";
+import { createReport } from "utils/api/requestMethods/report";
 import {
   AlertTypes,
   CreateReportOptions,
@@ -34,12 +31,16 @@ export const CreateReportModal = ({
   reportType,
   modalDisclosure,
   reportHandler,
+  reports,
 }: Props) => {
   if (!isReportType(reportType)) return null;
 
   const [errorAlert, setErrorAlert] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
-  const [latestReport, setLatestReport] = useState<LiteReport | undefined>(
+  // modal gets the latest report from the reports prop to determine if we are copying an existing report or creating a new one
+  const latestReport = reports.reduce<LiteReport | undefined>(
+    (latest, current) =>
+      !latest || current.created > latest.created ? current : latest,
     undefined
   );
 
@@ -52,22 +53,6 @@ export const CreateReportModal = ({
     parsedDevDate ? new Date(parsedDevDate) : new Date()
   ).getFullYear();
   const reportingYear = currentYear - 1;
-
-  useEffect(() => {
-    (async () => {
-      const reports = await getReportsForState(reportType, activeState);
-      if (reports?.length > 0) {
-        const latestReport = reports.reduce((latest, current) => {
-          if (latest.created > current.created) {
-            return latest;
-          } else {
-            return current;
-          }
-        }, reports[0]);
-        setLatestReport(latestReport);
-      }
-    })();
-  }, []);
 
   const onSubmit = async () => {
     setSubmitting(true);
@@ -128,4 +113,5 @@ interface Props {
     onClose: () => void;
   };
   reportHandler: (reportType: string, activeState: string) => void;
+  reports: LiteReport[];
 }
