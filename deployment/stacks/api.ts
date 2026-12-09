@@ -15,7 +15,6 @@ import {
 } from "aws-cdk-lib";
 import { Lambda } from "../constructs/lambda.ts";
 import { WafConstruct } from "../constructs/waf.ts";
-import { PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { DynamoDBTable } from "../constructs/dynamodb-table.ts";
 import { isLocalStack } from "../local/util.ts";
 import { LambdaDynamoEventSource } from "../constructs/lambda-dynamo-event.ts";
@@ -236,14 +235,6 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   };
 
   // Non-Api Lambdas
-  const zipWorkerLambda = new Lambda(scope, "zipWorker", {
-    entry: "services/app-api/handlers/uploads/zip.ts",
-    handler: "zipWorker",
-    memorySize: 10240,
-    timeout: Duration.minutes(15),
-    ...commonProps,
-  });
-
   const apiLambdas = [
     // Banner handlers
     new Lambda(scope, "createBanner", {
@@ -345,30 +336,6 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       entry: "services/app-api/handlers/uploads/get.ts",
       handler: "getUploadsByFileId",
       path: "/reports/{reportType}/{state}/{id}/files/{fileId}",
-      method: "GET",
-      ...commonProps,
-    }),
-    new Lambda(scope, "triggerZipGeneration", {
-      entry: "services/app-api/handlers/uploads/zip.ts",
-      handler: "triggerZipGeneration",
-      path: "/zips",
-      method: "POST",
-      additionalPolicies: [
-        new PolicyStatement({
-          actions: ["lambda:InvokeFunction"],
-          resources: [zipWorkerLambda.lambda.functionArn],
-        }),
-      ],
-      ...commonProps,
-      environment: {
-        ...commonProps.environment,
-        zipWorkerFunctionName: zipWorkerLambda.lambda.functionName,
-      },
-    }),
-    new Lambda(scope, "getZipStatus", {
-      entry: "services/app-api/handlers/uploads/zip.ts",
-      handler: "getZipStatus",
-      path: "/zips/{id}",
       method: "GET",
       ...commonProps,
     }),

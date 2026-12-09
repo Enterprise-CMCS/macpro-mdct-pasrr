@@ -11,14 +11,13 @@ import {
 import {
   deleteUploadedFile,
   getFileDownloadUrl,
-  getZipPresignedUrl,
 } from "../api/requestMethods/fileMethods";
 import cancelIcon from "assets/icons/cancel/icon_cancel_primary.svg";
 import cancelIconGray from "assets/icons/cancel/icon_cancel_gray.svg";
 import successIcon from "assets/icons/status/icon_status_check.svg";
 import DOMPurify from "dompurify";
 import { bytesToKiloBytes, parseHtml } from "./parsing";
-import { ReportType, UploadListProp, ZipRequestBody } from "@pasrr/shared";
+import { ReportType, UploadListProp } from "@pasrr/shared";
 
 const negatedAllowedCharacters = /[^0-9a-zA-Z._-]+/g;
 
@@ -39,15 +38,6 @@ export const downloadFile = async (
   const fileLink = await getFileDownloadUrl(reportType, state, id, file.fileId);
   const sanitizeLink = DOMPurify.sanitize(fileLink);
   window.open(sanitizeLink);
-};
-
-export const getZipFile = async (body: ZipRequestBody) => {
-  const fileLink = await getZipPresignedUrl(body);
-  const sanitizeLink = DOMPurify.sanitize(fileLink);
-
-  const link = document.createElement("a");
-  link.href = sanitizeLink;
-  link.click();
 };
 
 export const removeFile = async (

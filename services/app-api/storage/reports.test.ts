@@ -4,7 +4,6 @@ import {
   putReport,
   scanLiteReports,
   queryReportsForState,
-  scanAndCompileReports,
 } from "./reports";
 import { ElementType, Report, ReportType } from "@pasrr/shared";
 import {
@@ -75,58 +74,6 @@ const mockStoredReport = [
     elements: [{ type: ElementType.Header, text: "Page B" }],
     pKey: "PASRR#CO",
     sortKey: "mock-report-id#mock-page-id-2",
-  },
-];
-
-const mockReport2 = {
-  type: "PASRR",
-  subTypeKey: "Q1",
-  id: "mock-report-id-2",
-  state: "PA",
-  pages: [
-    { id: "root", childPageIds: ["mock-page-id", "mock-page-id-2"] },
-    {
-      id: "mock-page-id",
-      elements: [{ type: ElementType.Header, text: "Page A" }],
-    },
-    {
-      id: "mock-page-id-2",
-      elements: [{ type: ElementType.Header, text: "Page B" }],
-    },
-  ],
-} as Report;
-
-const mockStoredReport2 = [
-  {
-    type: "PASRR",
-    subTypeKey: "Q1",
-    id: "mock-report-id-2",
-    state: "PA",
-    pKey: "PASRR#PA",
-    sortKey: "mock-report-id-2",
-    pages: [
-      "mock-report-id-2#root",
-      "mock-report-id-2#mock-page-id",
-      "mock-report-id-2#mock-page-id-2",
-    ],
-  },
-  {
-    id: "root",
-    childPageIds: ["mock-page-id", "mock-page-id-2"],
-    pKey: "PASRR#PA",
-    sortKey: "mock-report-id-2#root",
-  },
-  {
-    id: "mock-page-id",
-    elements: [{ type: ElementType.Header, text: "Page A" }],
-    pKey: "PASRR#PA",
-    sortKey: "mock-report-id-2#mock-page-id",
-  },
-  {
-    id: "mock-page-id-2",
-    elements: [{ type: ElementType.Header, text: "Page B" }],
-    pKey: "PASRR#PA",
-    sortKey: "mock-report-id-2#mock-page-id-2",
   },
 ];
 
@@ -282,66 +229,6 @@ describe("Report storage helpers", () => {
         }),
         expect.any(Function)
       );
-    });
-  });
-
-  describe("scanAndCompileReports", () => {
-    test("should call DynamoDB to get report data", async () => {
-      const reportItems = [
-        ...structuredClone(mockStoredReport),
-        ...structuredClone(mockStoredReport2),
-      ];
-      const mockScan = vi.fn().mockResolvedValue({
-        Items: reportItems,
-        LastEvaluatedKey: undefined,
-      });
-      mockDynamo.on(ScanCommand).callsFake(mockScan);
-
-      const reports = await scanAndCompileReports(undefined, undefined);
-
-      expect(reports.length).toEqual(2);
-      expect(reports[0]).toEqual(mockReport);
-      expect(reports[1]).toEqual(mockReport2);
-      expect(mockScan).toHaveBeenCalledWith(
-        expect.objectContaining({
-          TableName: "local-reports",
-        }),
-        expect.any(Function)
-      );
-    });
-
-    test("should filter for subKey and state", async () => {
-      const reportItems = [
-        ...structuredClone(mockStoredReport),
-        ...structuredClone(mockStoredReport2),
-      ];
-      const mockScan = vi.fn().mockResolvedValue({
-        Items: reportItems,
-        LastEvaluatedKey: undefined,
-      });
-      mockDynamo.on(ScanCommand).callsFake(mockScan);
-
-      const reportsByState = await scanAndCompileReports(undefined, "PA");
-
-      expect(reportsByState.length).toEqual(1);
-      expect(reportsByState[0]).toEqual(mockReport2);
-    });
-
-    test("should filter for state", async () => {
-      const reportItems = [
-        ...structuredClone(mockStoredReport),
-        ...structuredClone(mockStoredReport2),
-      ];
-      const mockScan = vi.fn().mockResolvedValue({
-        Items: reportItems,
-        LastEvaluatedKey: undefined,
-      });
-      mockDynamo.on(ScanCommand).callsFake(mockScan);
-
-      const reportsBySubType = await scanAndCompileReports(["Q1"], undefined);
-
-      expect(reportsBySubType.length).toEqual(1);
-      expect(reportsBySubType[0]).toEqual(mockReport2);
     });
   });
 });

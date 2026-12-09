@@ -28,21 +28,6 @@ export interface CreateReportOptions {
   reportingYear: number;
 }
 
-export interface ZipRequestBody {
-  type: ZipRequestTypes;
-  report?: ZipRequestReportDetails; // REPORT type
-}
-
-export enum ZipRequestTypes {
-  REPORT = "REPORT",
-}
-
-export interface ZipRequestReportDetails {
-  state: StateAbbr;
-  reportType: ReportType;
-  id: string;
-}
-
 export interface ReportOptions {
   name: string;
   subType: PasrrSubType;

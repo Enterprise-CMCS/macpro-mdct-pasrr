@@ -5,9 +5,8 @@ import {
   uploadFileToS3,
   getFileDownloadUrl,
   deleteUploadedFile,
-  getZipPresignedUrl,
 } from "./fileMethods";
-import { ReportType, StateAbbr, ZipRequestTypes } from "@pasrr/shared";
+import { ReportType } from "@pasrr/shared";
 
 vi.mock("../apiLib", () => ({
   apiLib: {
@@ -76,22 +75,5 @@ describe("Test fileApi functions", () => {
         headers: { "x-api-key": undefined },
       }
     );
-  });
-  test("getZipPresignedUrl", async () => {
-    const mockUrl = {
-      psurl: "https://example.com/report.zip",
-      status: "ready",
-    };
-    (apiLib.get as Mock).mockReturnValue(mockUrl);
-    const requestBody = {
-      type: ZipRequestTypes.REPORT,
-      report: {
-        reportType: ReportType.PASRR,
-        state: "PA" as StateAbbr,
-        id: "mock-report-id",
-      },
-    };
-    const result = await getZipPresignedUrl(requestBody);
-    expect(result).toBe(mockUrl.psurl);
   });
 });

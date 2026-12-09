@@ -21,8 +21,6 @@ import {
   Comment,
   getExtension,
   isAllowedFileExtension,
-  ZipRequestTypes,
-  ZipRequestBody,
   CommentType,
   dropdownEmptyLabel,
   FieldGroupElement,
@@ -500,38 +498,6 @@ export const isCreateReportOptions = (
     .noUnknown();
 
   return createReportOptionsValidationSchema.isValidSync(obj, {
-    stripUnknown: false,
-    strict: true,
-  });
-};
-
-export const isZipRequestBody = (
-  obj: object | undefined
-): obj is ZipRequestBody => {
-  const zipRequestBody = object()
-    .shape({
-      type: mixed<ZipRequestTypes>()
-        .oneOf(Object.values(ZipRequestTypes))
-        .required(),
-      report: object()
-        .shape({
-          state: string().required(),
-          id: reportId(),
-          reportType: mixed<ReportType>()
-            .oneOf(Object.values(ReportType))
-            .required(),
-        })
-        .when("type", {
-          is: ZipRequestTypes.REPORT,
-          then: (schema) =>
-            schema.required("Report information required for REPORT zip"),
-          otherwise: (schema) => schema.notRequired(),
-        }),
-    })
-    .required()
-    .noUnknown();
-
-  return zipRequestBody.isValidSync(obj, {
     stripUnknown: false,
     strict: true,
   });
