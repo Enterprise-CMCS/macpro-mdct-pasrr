@@ -191,7 +191,7 @@ export const AdminDashboard = () => {
             fontWeight="bold"
             onClick={() => openCommentsDrawer(report)}
           >
-            Comment/Status
+            Update Status
           </Button>
         </HStack>
       );
