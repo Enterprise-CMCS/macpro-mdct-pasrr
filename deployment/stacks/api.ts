@@ -65,13 +65,13 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     }
   );
 
-  // sending emails requires manual steps and approvals, so we only do them in dev, val, prod
+  // SES is skipped only for LocalStack, which does not support BYO DKIM identities
   let sesPolicy = new iam.PolicyStatement({
     effect: iam.Effect.DENY,
     actions: ["ses:SendEmail", "ses:SendRawEmail"],
     resources: ["*"],
   });
-  if (!isDev) {
+  if (!isLocalStack) {
     const topic = new sns.Topic(scope, `${project}-${stage}-failedEmailTopic`);
     new sns.Subscription(scope, `${project}-${stage}-email-subscription`, {
       topic,
