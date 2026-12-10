@@ -105,6 +105,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     // secret `${project}-default` under dkimPrivateKey. Publish the matching
     // public key at mdct._domainkey.mdct.cms.gov. CloudFormation resolves the
     // private key at deploy time; rotating it requires a stack update.
+    // The dkimPrivateKey must not have any spaces or line breaks
     const senderDomain = "mdct.cms.gov";
     const senderIdentity = new ses.EmailIdentity(
       scope,
