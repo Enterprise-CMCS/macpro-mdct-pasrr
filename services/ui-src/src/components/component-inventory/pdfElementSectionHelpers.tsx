@@ -108,27 +108,6 @@ export const listFieldSection: FormPageTemplate = {
   ],
 };
 
-export const attachmentAreaSection: FormPageTemplate = {
-  id: "mock-page-id",
-  title: "Component Inventory",
-  type: PageType.Standard,
-  elements: [
-    {
-      type: ElementType.AttachmentArea,
-      id: "mock_attachmentId",
-      label: "label",
-      required: true,
-      answer: [
-        {
-          name: "mock-file.txt",
-          size: 100,
-          fileId: "mock-id",
-        },
-      ],
-    },
-  ],
-};
-
 export const accordionGroupSection: FormPageTemplate = {
   id: "mock-page-id",
   title: "Component Inventory",

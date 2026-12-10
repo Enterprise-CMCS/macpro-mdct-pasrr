@@ -1,19 +1,13 @@
 import { MockedFunction } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { renderElements } from "./ExportedReportElements";
-import { AttachmentAreaTemplate, ElementType } from "@pasrr/shared";
+import { ElementType } from "@pasrr/shared";
 import { mockUseStore } from "utils/testing/setupTest";
 import { useStore } from "utils";
 
 vi.mock("utils/state/useStore");
 const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
 mockedUseStore.mockReturnValue(mockUseStore);
-
-const mockFile = {
-  name: "mock-file.txt",
-  size: 100,
-  fileId: "mockKsuId_mock-file-id.pdf",
-};
 
 describe("Test ExportedReportElements", () => {
   test("render SubHeader element", () => {
@@ -24,26 +18,6 @@ describe("Test ExportedReportElements", () => {
     });
     render(element);
     expect(screen.getByText("mock sub header")).toBeInTheDocument();
-  });
-  test("render AttachmentArea element", () => {
-    const notAnswered = {
-      type: ElementType.AttachmentArea,
-      id: "mock_attachmentAreaId",
-      label: "",
-      required: true,
-    } as AttachmentAreaTemplate;
-
-    const element = renderElements(notAnswered);
-    render(element);
-    expect(screen.getByText("Not answered")).toBeInTheDocument();
-
-    const answeredElement = renderElements({
-      ...notAnswered,
-      answer: [mockFile],
-    });
-    render(answeredElement);
-    expect(screen.getByText("mock-file.txt")).toBeInTheDocument();
-    expect(screen.getByText("1 KB")).toBeInTheDocument();
   });
   test("render ActionTable element", () => {
     const element = renderElements({

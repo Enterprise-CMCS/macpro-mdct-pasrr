@@ -1,7 +1,6 @@
 import {
   fieldGroupElementSchema,
   pageElementSchema,
-  uploadListPropSchema,
   validateReportPayload,
 } from "./reportValidation";
 import {
@@ -121,48 +120,6 @@ describe("reportValidation", () => {
           })
         ).toThrow("ElementType is not valid");
       });
-    });
-  });
-
-  describe("uploadListPropSchema", () => {
-    test("accepts valid attachment with matching extensions", async () => {
-      await expect(
-        uploadListPropSchema.validate({
-          name: "mock-file-id.pdf",
-          size: 4318,
-          fileId: "mockKsuId_mock-file-id.pdf",
-        })
-      ).resolves.toBeDefined();
-    });
-
-    test("rejects disallowed extension in name", async () => {
-      await expect(
-        uploadListPropSchema.validate({
-          name: "mock-file-id.svg",
-          size: 4318,
-          fileId: "mockKsuId_mock-file-id.svg",
-        })
-      ).rejects.toThrow("Unsupported file type");
-    });
-
-    test("rejects mismatched extensions between name and fileId", async () => {
-      await expect(
-        uploadListPropSchema.validate({
-          name: "mock-file-id.png",
-          size: 4318,
-          fileId: "mockKsuId_mock-file-id.pdf",
-        })
-      ).rejects.toThrow("fileId extension must match name");
-    });
-
-    test("rejects disallowed extension in fileId", async () => {
-      await expect(
-        uploadListPropSchema.validate({
-          name: "mock-file-id.exe",
-          size: 100,
-          fileId: "mockKsuId_mock-file-id.exe",
-        })
-      ).rejects.toThrow("Unsupported file type");
     });
   });
 });

@@ -3,7 +3,6 @@ import { ElementType, PageElement } from "@pasrr/shared";
 import { notAnsweredText } from "../../constants";
 import { ActionTableExport } from "components/fields/ActionTable";
 import { parseHtml } from "utils";
-import { AttachmentAreaExport } from "components/fields/AttachmentArea";
 import { FieldGroupExport } from "components/fields/FieldGroup";
 import { SummationTableExport } from "components/fields/SummationTable";
 
@@ -19,7 +18,6 @@ const tableElementList = [
   ElementType.NumberField,
   ElementType.Dropdown,
   ElementType.ListInput,
-  ElementType.AttachmentArea,
 ];
 
 const renderElementList = [
@@ -55,8 +53,6 @@ export const renderElements = (element: PageElement) => {
       if (specificIds.includes(element.id))
         return <div key={element.id}>{parseHtml(element.text)}</div>;
       return;
-    case ElementType.AttachmentArea:
-      return AttachmentAreaExport(element);
     case ElementType.ActionTable:
       return ActionTableExport(element);
     case ElementType.AccordionGroup:

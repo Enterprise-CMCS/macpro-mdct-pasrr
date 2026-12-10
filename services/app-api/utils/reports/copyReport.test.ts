@@ -10,16 +10,9 @@ import { mockAccordionPages, validReport } from "../tests/mockReport";
 import { copyReport } from "./copyReport";
 
 const mockGetReport = vi.fn();
-const mockBatchUploads = vi.fn();
-const mockQueryUpload = vi.fn();
 
 vi.mock("../../storage/reports", () => ({
   getReport: () => mockGetReport(),
-}));
-
-vi.mock("../../storage/upload", () => ({
-  queryUpload: () => mockQueryUpload(),
-  batchPutUploads: () => mockBatchUploads(),
 }));
 
 const mockOldReport: Report = {
@@ -137,7 +130,6 @@ delete testPage.status;
 describe("copyReport util", () => {
   test("copyReport copies data from old report into new one", async () => {
     mockGetReport.mockReturnValue(mockOldReport);
-    mockQueryUpload.mockReturnValue({ Items: [] });
 
     // no answer in report before copy
     expect(testTextbox.answer).toBeUndefined();
@@ -185,18 +177,9 @@ describe("copyReport util", () => {
               label: "Mock Accordion 1 Textbox",
               answer: "Mock Accordion 1 Answer",
             }),
-            expect.objectContaining({
-              id: "mock_accordionId_attachmentAreaId",
-              type: ElementType.AttachmentArea,
-            }),
           ],
         }),
       ])
     );
-
-    // attachment-area uploads are re-keyed with new file ids
-    const copiedAttachment = newAccordions[0].elements[1].answer[0];
-    expect(copiedAttachment.fileId).not.toEqual("mockKsuId_mock-file-id.pdf");
-    expect(copiedAttachment.name).toEqual("mock-file-id.pdf");
   });
 });

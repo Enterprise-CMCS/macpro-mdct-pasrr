@@ -138,12 +138,6 @@ export interface ReviewSubmitTemplate extends FormPageTemplate {
 
 export type PageId = string;
 
-export type UploadListProp = {
-  name: string;
-  size: number;
-  fileId: string;
-};
-
 export enum PageType {
   Standard = "standard",
   Modal = "modal",
@@ -173,7 +167,6 @@ export enum ElementType {
   Divider = "divider",
   SubmissionParagraph = "submissionParagraph",
   ListInput = "listInput",
-  AttachmentArea = "attachmentArea",
   AccordionGroup = "accordionGroup",
   ActionTable = "actionTable",
   RequestFeedbackButton = "requestFeedbackButton",
@@ -200,7 +193,6 @@ export type PageElement =
   | SubmissionParagraphTemplate
   | ListInputTemplate
   | AccordionGroupTemplate
-  | AttachmentAreaTemplate
   | ActionTableTemplate
   | RequestFeedbackButtonTemplate
   | FieldGroupTemplate
@@ -361,13 +353,6 @@ export interface TextboxTemplate extends InputElementTemplate {
   answer?: string;
   hideCondition?: HideCondition;
   mask?: MaskType;
-}
-
-export interface AttachmentAreaTemplate extends InputElementTemplate {
-  type: ElementType.AttachmentArea;
-  subLabel?: string;
-  message?: string;
-  answer?: UploadListProp[];
 }
 
 export interface AccordionGroupTemplate {

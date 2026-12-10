@@ -84,32 +84,6 @@ export const StateDropdownOptions = Object.entries(StateNames).map(
 // TODO: populate with PASRR element ids once the PASRR report schema is defined.
 export const optionalInQuarterly: string[] = [];
 
-export const acceptedFileTypes = [
-  ".bmp",
-  ".txt",
-  ".csv",
-  ".odt",
-  ".ods",
-  ".odp",
-  ".msg",
-  ".potx",
-  ".pptx",
-  ".ppt",
-  ".rtf",
-  ".tif",
-  ".gif",
-  ".jpeg",
-  ".png",
-  ".docm",
-  ".docx",
-  ".doc",
-  ".pdf",
-  ".jpg",
-  ".xlsx",
-  ".xltx",
-  ".xls",
-];
-
 export const tabTitleMap = {
   "/": "Preadmission Screening and Resident Review",
   "/help": "How can we help you? - PASRR",
@@ -117,18 +91,6 @@ export const tabTitleMap = {
   "/admin": "Admin tools - PASRR",
   "/admin/banner-editor": "Banner Admin - PASRR",
   "/403": "Access Denied",
-};
-
-export const getExtension = (filename: string): string | undefined => {
-  const lastDot = filename.lastIndexOf(".");
-  if (lastDot <= 0 || lastDot === filename.length - 1) {
-    return undefined;
-  }
-  return filename.slice(lastDot).toLowerCase();
-};
-
-export const isAllowedFileExtension = (ext: string): boolean => {
-  return acceptedFileTypes.includes(ext.toLowerCase());
 };
 
 // Used with FieldGroup component

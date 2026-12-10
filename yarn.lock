@@ -1844,22 +1844,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/s3-request-presigner@npm:~3.1032.0":
-  version: 3.1032.0
-  resolution: "@aws-sdk/s3-request-presigner@npm:3.1032.0"
-  dependencies:
-    "@aws-sdk/signature-v4-multi-region": "npm:^3.996.18"
-    "@aws-sdk/types": "npm:^3.973.8"
-    "@aws-sdk/util-format-url": "npm:^3.972.10"
-    "@smithy/middleware-endpoint": "npm:^4.4.30"
-    "@smithy/protocol-http": "npm:^5.3.14"
-    "@smithy/smithy-client": "npm:^4.12.11"
-    "@smithy/types": "npm:^4.14.1"
-    tslib: "npm:^2.6.2"
-  checksum: 10c0/39df5cdf2a195d06a6fbcb7536f62df6643bfe93225c11da533e71ebd7d1101fa016d0e8783ace78c62b7cf0971beafd9860809f528c289d79afbb3314fd89a0
-  languageName: node
-  linkType: hard
-
 "@aws-sdk/signature-v4-multi-region@npm:^3.996.18, @aws-sdk/signature-v4-multi-region@npm:^3.996.24":
   version: 3.996.24
   resolution: "@aws-sdk/signature-v4-multi-region@npm:3.996.24"
@@ -6018,7 +6002,6 @@ __metadata:
     "@aws-sdk/client-lambda": "npm:~3.1032.0"
     "@aws-sdk/client-ses": "npm:~3.1032.0"
     "@aws-sdk/lib-dynamodb": "npm:~3.1032.0"
-    "@aws-sdk/s3-request-presigner": "npm:~3.1032.0"
     "@launchdarkly/node-server-sdk": "npm:^9.14.4"
     "@pasrr/shared": "workspace:*"
     "@types/jsdom": "npm:^27.0.0"

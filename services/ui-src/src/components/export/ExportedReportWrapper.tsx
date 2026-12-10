@@ -21,26 +21,21 @@ export const renderReportDisplay = (
   return elements?.map((element: ReportTableType) => element.response);
 };
 
-//for certain elements i.e. ListInputs and AttachmentArea, we want to have multiple rows to split an array for answers so this function is to capture that
+//for certain elements i.e. ListInputs, we want to have multiple rows to split an array for answers so this function is to capture that
 export const renderExpandedAnswers = (element: PageElement) => {
   if (!("answer" in element) || !element.answer || isUnansweredList(element))
     return element;
 
-  switch (element.type) {
-    case ElementType.ListInput:
-    case ElementType.AttachmentArea:
-      return element.answer?.map(
-        (item, index) =>
-          ({
-            type: element.type,
-            label:
-              element.type === ElementType.ListInput
-                ? element.label
-                : `${element.label}  ${index + 1}`,
-            helperText: element.helperText,
-            answer: [item],
-          }) as any
-      );
+  if (element.type === ElementType.ListInput) {
+    return element.answer?.map(
+      (item) =>
+        ({
+          type: element.type,
+          label: element.label,
+          helperText: element.helperText,
+          answer: [item],
+        }) as any
+    );
   }
   return element;
 };
@@ -85,11 +80,8 @@ export const ExportedReportWrapper = ({ section }: Props) => {
           expandedElements.push(...childElements);
         }
         return expandedElements;
-      } else if (
-        element.type === ElementType.AttachmentArea ||
-        element.type === ElementType.ListInput
-      ) {
-        //expand each list answer and attachment into its own row, outside an accordion
+      } else if (element.type === ElementType.ListInput) {
+        //expand each list answer into its own row, outside an accordion
         return renderExpandedAnswers(element);
       } else {
         // All other element types stand on their own.

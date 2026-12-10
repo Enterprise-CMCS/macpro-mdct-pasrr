@@ -12,7 +12,6 @@
     "@aws-sdk/client-lambda": "~3.1032.0",
     "@aws-sdk/client-ses": "~3.1032.0",
     "@aws-sdk/lib-dynamodb": "~3.1032.0",
-    "@aws-sdk/s3-request-presigner": "~3.1032.0",
     "@launchdarkly/node-server-sdk": "^9.14.4",
     "@pasrr/shared": "workspace:*",
     "aws-jwt-verify": "^5.2.1",
