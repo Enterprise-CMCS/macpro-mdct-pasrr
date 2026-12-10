@@ -118,17 +118,6 @@ export const mockAccordionPages = [
                 label: "Mock Accordion 1 Textbox",
                 answer: "Mock Accordion 1 Answer",
               },
-              {
-                type: ElementType.AttachmentArea,
-                id: "mock_accordionId_attachmentAreaId",
-                answer: [
-                  {
-                    name: "mock-file-id.pdf",
-                    size: 100,
-                    fileId: "mockKsuId_mock-file-id.pdf",
-                  },
-                ],
-              },
             ],
           },
         ] as AccordionGroupItem[],

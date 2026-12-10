@@ -13,7 +13,6 @@ import {
   StatusTableElement,
   StatusAlert,
   CheckboxField,
-  AttachmentArea,
   AccordionGroup,
   ActionTable,
   SummationTable,
@@ -42,7 +41,6 @@ import {
   numberFieldSection,
   radioFieldSection,
   listFieldSection,
-  attachmentAreaSection,
   accordionGroupSection,
   actionTableSection,
   fieldGroupSection,
@@ -411,29 +409,6 @@ export const elementObject: {
       ></ListInput>,
     ],
     pdfVariants: [<ExportedReportWrapper section={listFieldSection} />],
-  },
-  [ElementType.AttachmentArea]: {
-    description: "An area for uploading files.",
-    id: "componentInventory_attachmentAreaId",
-    variants: [
-      <AttachmentArea
-        updateElement={logNewElement}
-        element={{
-          type: ElementType.AttachmentArea,
-          id: "mock_attachmentAreaId",
-          label: "label",
-          required: true,
-          answer: [
-            {
-              name: "mock-file.txt",
-              size: 100,
-              fileId: "mock-id",
-            },
-          ],
-        }}
-      ></AttachmentArea>,
-    ],
-    pdfVariants: [<ExportedReportWrapper section={attachmentAreaSection} />],
   },
   [ElementType.AccordionGroup]: {
     description:

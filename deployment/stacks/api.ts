@@ -3,7 +3,6 @@ import {
   aws_apigateway as apigateway,
   aws_logs as logs,
   aws_wafv2 as wafv2,
-  aws_s3 as s3,
   aws_ec2 as ec2,
   aws_ses as ses,
   aws_sns as sns,
@@ -15,7 +14,6 @@ import {
 } from "aws-cdk-lib";
 import { Lambda } from "../constructs/lambda.ts";
 import { WafConstruct } from "../constructs/waf.ts";
-import { PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { DynamoDBTable } from "../constructs/dynamodb-table.ts";
 import { isLocalStack } from "../local/util.ts";
 import { LambdaDynamoEventSource } from "../constructs/lambda-dynamo-event.ts";
@@ -29,7 +27,6 @@ interface CreateApiComponentsProps {
   vpc: ec2.IVpc;
   kafkaAuthorizedSubnets: ec2.ISubnet[];
   brokerString: string;
-  attachmentsBucket: s3.IBucket;
   launchDarklyServer: string;
   launchDarklyLocalFlags?: string;
 }
@@ -44,7 +41,6 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     kafkaAuthorizedSubnets,
     brokerString,
     tables,
-    attachmentsBucket,
     launchDarklyServer,
     launchDarklyLocalFlags = '{"local": false, "flags": {}}',
   } = props;
@@ -212,7 +208,6 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     STAGE: stage,
     launchDarklyServer,
     launchDarklyLocalFlags,
-    attachmentsBucketName: attachmentsBucket.bucketName,
     ...Object.fromEntries(
       tables.map((table) => [`${table.node.id}Table`, table.table.tableName])
     ),
@@ -232,18 +227,9 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     environment,
     isDev,
     tables,
-    buckets: [attachmentsBucket],
   };
 
   // Non-Api Lambdas
-  const zipWorkerLambda = new Lambda(scope, "zipWorker", {
-    entry: "services/app-api/handlers/uploads/zip.ts",
-    handler: "zipWorker",
-    memorySize: 10240,
-    timeout: Duration.minutes(15),
-    ...commonProps,
-  });
-
   const apiLambdas = [
     // Banner handlers
     new Lambda(scope, "createBanner", {
@@ -332,51 +318,6 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       path: "reports/accept/{reportType}/{state}/{id}",
       method: "PUT",
       additionalPolicies: [sesPolicy],
-      ...commonProps,
-    }),
-    new Lambda(scope, "createUpload", {
-      entry: "services/app-api/handlers/uploads/create.ts",
-      handler: "createUpload",
-      path: "/reports/{reportType}/{state}/{id}/files",
-      method: "POST",
-      ...commonProps,
-    }),
-    new Lambda(scope, "getUploadsByFileId", {
-      entry: "services/app-api/handlers/uploads/get.ts",
-      handler: "getUploadsByFileId",
-      path: "/reports/{reportType}/{state}/{id}/files/{fileId}",
-      method: "GET",
-      ...commonProps,
-    }),
-    new Lambda(scope, "triggerZipGeneration", {
-      entry: "services/app-api/handlers/uploads/zip.ts",
-      handler: "triggerZipGeneration",
-      path: "/zips",
-      method: "POST",
-      additionalPolicies: [
-        new PolicyStatement({
-          actions: ["lambda:InvokeFunction"],
-          resources: [zipWorkerLambda.lambda.functionArn],
-        }),
-      ],
-      ...commonProps,
-      environment: {
-        ...commonProps.environment,
-        zipWorkerFunctionName: zipWorkerLambda.lambda.functionName,
-      },
-    }),
-    new Lambda(scope, "getZipStatus", {
-      entry: "services/app-api/handlers/uploads/zip.ts",
-      handler: "getZipStatus",
-      path: "/zips/{id}",
-      method: "GET",
-      ...commonProps,
-    }),
-    new Lambda(scope, "deleteUpload", {
-      entry: "services/app-api/handlers/uploads/delete.ts",
-      handler: "deleteUploadedFile",
-      path: "/reports/{reportType}/{state}/{id}/files/{fileId}",
-      method: "DELETE",
       ...commonProps,
     }),
     new Lambda(scope, "createComment", {

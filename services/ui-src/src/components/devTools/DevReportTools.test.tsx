@@ -8,23 +8,6 @@ import { useStore } from "utils";
 
 const mockSetAnswer = vi.fn();
 
-vi.mock("utils/api/requestMethods/fileMethods", async (importOriginal) => ({
-  ...(await importOriginal()),
-  getFileDownloadUrl: vi.fn(),
-  deleteUploadedFile: vi.fn(),
-  uploadFileToS3: vi.fn(),
-  recordFileInDatabaseAndGetUploadUrl: vi
-    .fn()
-    .mockReturnValue({ presignedUploadUrl: "", fileId: "" }),
-  getUploadedFiles: vi.fn().mockReturnValue([
-    {
-      filename: "mock-file-id.pdf",
-      fileSize: 100,
-      fileId: "mockKsuId_mock-file-id.pdf",
-    },
-  ]),
-}));
-
 const reportUseStore = {
   report: {
     id: "mock-report-id",

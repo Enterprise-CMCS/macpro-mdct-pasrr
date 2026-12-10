@@ -2,17 +2,11 @@ import {
   canModifyNotificationRecipients,
   canReadState,
   canReleaseReport,
-  canRequestZip,
   canWriteBanner,
   canWriteState,
 } from "../authorization";
 import { User } from "../../types/types";
-import {
-  ReportType,
-  StateAbbr,
-  UserRoles,
-  ZipRequestTypes,
-} from "@pasrr/shared";
+import { UserRoles } from "@pasrr/shared";
 
 const adminUser = {
   role: UserRoles.ADMIN,
@@ -113,33 +107,6 @@ describe("Authorization functions", () => {
       expect(canReleaseReport(internalUser)).toBe(false);
       expect(canModifyNotificationRecipients(adminUser)).toBe(false);
       expect(canModifyNotificationRecipients(projectOfficerUser)).toBe(false);
-    });
-  });
-
-  describe("canRequestZip", () => {
-    const reportZipBody = {
-      type: ZipRequestTypes.REPORT,
-      report: {
-        state: "CO" as StateAbbr,
-        reportType: ReportType.PASRR,
-        id: "mock-report-id",
-      },
-    };
-
-    test("state user is allowed to get zip for their state report", () => {
-      expect(canRequestZip(reportZipBody, stateUser)).toBe(true);
-    });
-    test("state user is not allowed to get zip for other state report", () => {
-      const reportZipBodyStateMismatch = structuredClone(reportZipBody);
-      reportZipBodyStateMismatch.report.state = "AK";
-      expect(canRequestZip(reportZipBodyStateMismatch, stateUser)).toBe(false);
-    });
-    test("any other user is allowed to get the zip for a state report", () => {
-      expect(canRequestZip(reportZipBody, adminUser)).toBe(true);
-      expect(canRequestZip(reportZipBody, helpDeskUser)).toBe(true);
-      expect(canRequestZip(reportZipBody, approverUser)).toBe(true);
-      expect(canRequestZip(reportZipBody, internalUser)).toBe(true);
-      expect(canRequestZip(reportZipBody, projectOfficerUser)).toBe(true);
     });
   });
 });

@@ -5,7 +5,6 @@ import {
   parseState,
   parseStateAndId,
   parseEmail,
-  parseZipIdParameters,
 } from "../param-lib";
 
 describe("Path parameter parsing", () => {
@@ -158,27 +157,6 @@ describe("Path parameter parsing", () => {
         pathParameters: { reportType: "PASRR", state: "CO" },
       };
       const result = parseReportParameters(event);
-      expect(result).toBeUndefined();
-    });
-  });
-
-  describe("parseZipIdParameters", () => {
-    test("should validate zip id exists", () => {
-      const event = {
-        ...proxyEvent,
-        pathParameters: { id: "mock-report-id" },
-      };
-      const result = parseZipIdParameters(event)!;
-      expect(result).toBeDefined();
-      expect(result.id).toBe("mock-report-id");
-    });
-
-    test("should return false for missing report ID", () => {
-      const event = {
-        ...proxyEvent,
-        pathParameters: {},
-      };
-      const result = parseZipIdParameters(event);
       expect(result).toBeUndefined();
     });
   });
