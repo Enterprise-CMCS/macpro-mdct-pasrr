@@ -14,30 +14,37 @@ import { UserRoles } from "@pasrr/shared";
 
 type AdminTool = {
   text: string;
-  to: string;
   description: string;
   roles?: UserRoles[];
-};
-
-const tools: AdminTool[] = [
-  {
-    text: "Banner editor",
-    to: "/admin/banner-editor",
-    description:
-      "Create and edit announcement banners to display on state report dashboards.",
-  },
-  {
-    text: "Notifications",
-    to: "/notifications",
-    description:
-      "Assign CMS Project Officers to the states they manage and receive report notifications.",
-    roles: [UserRoles.APPROVER],
-  },
-];
+} & ({ type: "link"; to: string } | { type: "button"; onClick: () => void });
 
 export const AdminToolsPage = () => {
   const { userRole } = useStore().user ?? {};
   const createReportModal = useDisclosure();
+
+  const tools: AdminTool[] = [
+    {
+      text: "Banner editor",
+      type: "link",
+      to: "/admin/banner-editor",
+      description:
+        "Create and edit announcement banners to display on state report dashboards.",
+    },
+    {
+      text: "Create a report",
+      type: "button",
+      onClick: createReportModal.onOpen,
+      description: "Create previous year report for state users.",
+    },
+    {
+      text: "Notifications",
+      type: "link",
+      to: "/notifications",
+      description:
+        "Assign CMS Project Officers to the states they manage and receive report notifications.",
+      roles: [UserRoles.APPROVER],
+    },
+  ];
   const visibleTools = tools.filter(
     ({ roles }) => !roles || roles.includes(userRole as UserRoles)
   );
@@ -48,26 +55,20 @@ export const AdminToolsPage = () => {
         Admin tools
       </Heading>
       <List sx={sx.toolList}>
-        {visibleTools.map(({ text, to, description }) => (
-          <ListItem key={to} sx={sx.toolItem}>
-            <Link as={RouterLink} to={to} sx={sx.toolLink}>
-              {text}
-            </Link>
-            <Text sx={sx.toolDescription}>{description}</Text>
+        {visibleTools.map((tool) => (
+          <ListItem key={tool.text} sx={sx.toolItem}>
+            {tool.type === "link" ? (
+              <Link as={RouterLink} to={tool.to} sx={sx.toolLink}>
+                {tool.text}
+              </Link>
+            ) : (
+              <Button variant="link" onClick={tool.onClick} sx={sx.toolLink}>
+                {tool.text}
+              </Button>
+            )}
+            <Text sx={sx.toolDescription}>{tool.description}</Text>
           </ListItem>
         ))}
-        <ListItem sx={sx.toolItem}>
-          <Button
-            variant="link"
-            onClick={createReportModal.onOpen}
-            sx={sx.toolLink}
-          >
-            Create a report
-          </Button>
-          <Text sx={sx.toolDescription}>
-            Create previous year report for state users.
-          </Text>
-        </ListItem>
       </List>
       <AdminCreateReportModal
         modalDisclosure={{
