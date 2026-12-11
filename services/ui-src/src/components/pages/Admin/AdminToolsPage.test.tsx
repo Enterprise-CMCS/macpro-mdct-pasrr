@@ -1,5 +1,5 @@
 import { MockedFunction } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AdminToolsPage } from "components";
 import { useStore } from "utils";
@@ -51,15 +51,27 @@ describe("<AdminToolsPage />", () => {
       screen.getByRole("button", { name: "Create a report" })
     );
     expect(
-      screen.getAllByText("Which reporting year do you want to create?").length
-    ).toBeGreaterThan(0);
+      screen.getByRole("dialog", { name: "Create a report" })
+    ).toBeVisible();
     expect(
-      screen.getAllByText("Which state or territory is this report for?").length
-    ).toBeGreaterThan(0);
+      screen.getByText(
+        "Create a previous year’s report for a state or territory."
+      )
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", {
+        name: "- Select an option - Which reporting year do you want to create?",
+      })
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", {
+        name: "- Select an option - Which state or territory is this report for?",
+      })
+    ).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(
-      screen.queryByText("Which reporting year do you want to create?")
-    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    );
   });
 
   test("does not show notifications link for non-approver user", () => {
