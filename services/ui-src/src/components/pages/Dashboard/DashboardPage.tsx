@@ -50,6 +50,8 @@ export const DashboardPage = () => {
 
   const fullStateName = isStateAbbr(state) ? StateNames[state] : "";
   const reportName = getReportName(reportType);
+  const reportsByCreated = reports.toSorted((a, b) => b.created - a.created);
+  const latestReport = reportsByCreated[0];
   const hasSubmittedReport = reports.some((report) =>
     isCompleteStatus(report.status)
   );
@@ -271,6 +273,7 @@ export const DashboardPage = () => {
           onClose: createReportModalOnCloseHandler,
         }}
         reportHandler={reloadReports}
+        latestReport={latestReport}
       />
     </PageTemplate>
   );

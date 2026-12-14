@@ -141,7 +141,7 @@ describe("DashboardPage with state user", () => {
     expect(cellContent("Reporting year")).toBe("2025");
     expect(cellContent("Edited by")).toBe("Mock User");
     expect(cellContent("Status")).toBe("Not started");
-    expect(cellContent("Actions")).toBe("Enter Active ReportComment");
+    expect(cellContent("Actions")).toBe("Enter Active Report");
   });
 
   test("should list reporting years from reports, newest first", async () => {

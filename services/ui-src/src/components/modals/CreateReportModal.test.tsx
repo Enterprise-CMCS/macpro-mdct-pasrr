@@ -7,14 +7,13 @@ import {
   RouterWrappedComponent,
 } from "utils/testing/setupTest";
 import { useStore } from "utils";
-import { ReportType } from "@pasrr/shared";
+import { LiteReport, ReportType } from "@pasrr/shared";
 import { testA11yAct } from "utils/testing/commonTests";
 
 const mockCloseHandler = vi.fn();
 const mockReportHandler = vi.fn();
 const mockCreateReport = vi.fn();
 const mockUpdateReport = vi.fn();
-const mockGetReportsForState = vi.fn();
 
 vi.mock("utils/state/useStore");
 const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
@@ -26,7 +25,6 @@ mockedUseStore.mockReturnValue({
 vi.mock("utils/api/requestMethods/report", () => ({
   updateReport: () => mockUpdateReport(),
   createReport: () => mockCreateReport(),
-  getReportsForState: () => mockGetReportsForState(),
 }));
 
 const addModalComponent = (
@@ -99,6 +97,56 @@ describe("Test Add Report Modal", () => {
   testA11yAct(addModalComponent);
 });
 
+describe("Test Copy Report Modal", () => {
+  const existingReport = {
+    id: "mock-report-id",
+    created: 1767243600000,
+    subTypeKey: "A1",
+  } as LiteReport;
+
+  const modalWithLatestReport = (latestReport?: LiteReport) => (
+    <RouterWrappedComponent>
+      <CreateReportModal
+        activeState="AB"
+        reportType={ReportType.PASRR}
+        modalDisclosure={{
+          isOpen: true,
+          onClose: mockCloseHandler,
+        }}
+        reportHandler={mockReportHandler}
+        latestReport={latestReport}
+      />
+    </RouterWrappedComponent>
+  );
+
+  test("Shows copy heading and text when a report exists", async () => {
+    render(modalWithLatestReport(existingReport));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("heading", {
+          name: "Copy PASRR Annual Report 1 to Annual Report 2 (1/1/2027-12/31/2027)",
+        })
+      ).toBeVisible()
+    );
+    expect(
+      screen.getByText(/This copied report will copy some data/)
+    ).toBeVisible();
+  });
+
+  test("Shows create heading after existing reports are removed", async () => {
+    const { rerender } = render(modalWithLatestReport(existingReport));
+    rerender(modalWithLatestReport());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("heading", { name: "Create a PASRR Report" })
+      ).toBeVisible()
+    );
+    expect(
+      screen.queryByText(/This copied report will copy some data/)
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("Test dev tools date", () => {
   afterEach(() => {
     vi.clearAllMocks();
@@ -116,11 +164,13 @@ describe("Test dev tools date", () => {
     await act(async () => {
       await render(addModalComponent);
     });
-    expect(
-      screen.getByText(
-        "You’re creating the annual PASRR report for reporting year 2026. The reporting year covers all data collected from January 1 to December 31, 2026. This action cannot be undone."
-      )
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          "You’re creating the annual PASRR report for reporting year 2026. The reporting year covers all data collected from January 1 to December 31, 2026. This action cannot be undone."
+        )
+      ).toBeVisible()
+    );
   });
 });
 

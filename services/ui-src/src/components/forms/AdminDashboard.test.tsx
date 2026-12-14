@@ -253,10 +253,10 @@ describe("<AdminDashboard />", () => {
   });
 
   test("Can open and close comment drawer", async () => {
-    const commentStatusButton = screen.getAllByRole("button", {
-      name: "Comment/Status",
+    const updateStatusButton = screen.getAllByRole("button", {
+      name: "Update Status",
     })[0];
-    await userEvent.click(commentStatusButton);
+    await userEvent.click(updateStatusButton);
     expect(
       screen.getByRole("heading", { name: /Add comment to/ })
     ).toBeInTheDocument();
