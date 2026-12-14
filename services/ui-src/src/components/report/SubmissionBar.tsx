@@ -1,30 +1,19 @@
 import { useState } from "react";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { Link as RouterLink } from "react-router";
-import {
-  Stack,
-  Box,
-  Button,
-  Spinner,
-  Image,
-  Flex,
-  Divider,
-} from "@chakra-ui/react";
+import { Stack, Box, Button, Spinner, Image, Divider } from "@chakra-ui/react";
 import { submittableMetricsSelector } from "utils/state/selectors";
 import { submitReport, useStore, reportBasePath } from "utils";
 import { SubmitReportModal } from "./SubmitReportModal";
 import lookupIconPrimary from "assets/icons/search/icon_search_primary.svg";
 import whitePDFPrimary from "assets/icons/pdf/icon_pdf_white.svg";
-import { isCompleteStatus, ZipRequestTypes } from "@pasrr/shared";
-import { ZipModal } from "./ZipModal";
-import { getZipFile } from "utils/other/fileUtils";
+import { isCompleteStatus } from "@pasrr/shared";
 
 export const SubmissionBar = () => {
   const { report, user, setModalComponent, setModalOpen, updateReport } =
     useStore();
   const [submitting, setSubmitting] = useState<boolean>(false);
   const submittableMetrics = useStore(submittableMetricsSelector);
-  const [isZipLoading, setIsZipLoading] = useState(false);
 
   if (!report) {
     return null;
@@ -49,34 +38,6 @@ export const SubmissionBar = () => {
 
   const displayModal = () => {
     setModalComponent(modal, "Are you sure you want to submit?");
-  };
-
-  const getZipClick = async () => {
-    setModalOpen(false);
-    setIsZipLoading(true);
-    try {
-      const body = {
-        type: ZipRequestTypes.REPORT,
-        report: {
-          reportType: report.type,
-          state: report.state,
-          id: report.id,
-        },
-      };
-      await getZipFile(body);
-    } catch (error) {
-      // TODO: better visual handing of this error for client?
-      // or not, because the timeout is 15 minutes
-      console.error("Error fetching ZIP file:", error);
-    }
-
-    setIsZipLoading(false);
-  };
-
-  const zipModalContent = ZipModal(() => setModalOpen(false), getZipClick);
-
-  const zipModal = () => {
-    setModalComponent(zipModalContent, "Zip Attachment Files");
   };
 
   return (
@@ -106,20 +67,6 @@ export const SubmissionBar = () => {
               {isSubmitted ? "Download" : "Review"} PDF
             </Button>
           )}
-          <Button
-            colorScheme="blue"
-            variant={isSubmitted ? "outline" : "link"}
-            fontWeight="bold"
-            onClick={async () => zipModal()}
-            disabled={isZipLoading}
-          >
-            {isZipLoading && (
-              <Flex justify="center">
-                <Spinner size="md" marginRight="spacer2" />
-              </Flex>
-            )}
-            ZIP Attachment Files
-          </Button>
         </Box>
       </Stack>
       {user?.userIsEndUser && !isSubmitted && (

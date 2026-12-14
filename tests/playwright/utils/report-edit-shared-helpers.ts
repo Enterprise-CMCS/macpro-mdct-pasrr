@@ -1,4 +1,3 @@
-import { expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { ReportEditorPage } from "../tests/pageObjects/report-editor.page";
 
@@ -101,34 +100,4 @@ export const editGeneralInformationFields = async (
 
     await editor.fillTextField(field.label, field.value, field.nth);
   }
-};
-
-type UploadViaDialogOptions = {
-  filePath: string;
-  fileInputSelector?: string;
-  expectedFileName?: string | RegExp;
-  timeoutMs?: number;
-};
-
-export const uploadFileViaDialog = async (
-  page: Page,
-  options: UploadViaDialogOptions
-): Promise<void> => {
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible({ timeout: options.timeoutMs });
-
-  await dialog
-    .locator(options.fileInputSelector ?? "input[type='file']")
-    .setInputFiles(options.filePath);
-
-  if (options.expectedFileName) {
-    await expect(dialog.getByText(options.expectedFileName)).toBeVisible({
-      timeout: options.timeoutMs,
-    });
-  }
-
-  const doneButton = dialog.getByRole("button", { name: /^Done$/i });
-  await expect(doneButton).toBeVisible({ timeout: options.timeoutMs });
-  await doneButton.click();
-  await expect(dialog).toBeHidden({ timeout: options.timeoutMs });
 };

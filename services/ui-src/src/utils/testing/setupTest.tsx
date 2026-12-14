@@ -219,20 +219,6 @@ export const mockReportStore: ReportState = {
         title: "mock 2",
         elements: [],
       },
-      {
-        id: "mock-attachment-page",
-        type: PageType.Standard,
-        title: "mock attachments",
-        elements: [
-          {
-            id: "mock_attachmentAreaId",
-            label: "mock attachment area",
-            required: false,
-            type: ElementType.AttachmentArea,
-            answer: [],
-          },
-        ],
-      },
     ],
   },
   loadReport: () => {},

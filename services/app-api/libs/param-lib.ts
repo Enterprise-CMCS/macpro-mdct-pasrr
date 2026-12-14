@@ -96,56 +96,6 @@ export const parseBannerId = (event: APIGatewayProxyEvent) => {
   return { bannerId };
 };
 
-export const parseUploadParameters = (event: APIGatewayProxyEvent) => {
-  const { state, reportType, id, fileId } = event.pathParameters ?? {};
-  if (!isReportType(reportType)) {
-    logger.warn("Invalid report type in path");
-    return undefined;
-  }
-  if (!isStateAbbr(state)) {
-    logger.warn("Invalid state abbreviation in path");
-    return undefined;
-  }
-  if (!id || !fileId) {
-    logger.warn("Missing report ID or file ID in path");
-    return undefined;
-  }
-
-  return { state, reportType, id, fileId };
-};
-
-export const parseFileUploadDownloadParameters = (
-  event: APIGatewayProxyEvent
-) => {
-  const { state, reportType, id } = event.pathParameters ?? {};
-
-  if (!isReportType(reportType)) {
-    logger.warn("Invalid report type in path");
-    return undefined;
-  }
-  if (!isStateAbbr(state)) {
-    logger.warn("Invalid state abbreviation in path");
-    return undefined;
-  }
-  if (!id) {
-    logger.warn("Missing report ID in path");
-    return undefined;
-  }
-
-  return { state, reportType, id };
-};
-
-export const parseZipIdParameters = (event: APIGatewayProxyEvent) => {
-  const { id } = event.pathParameters ?? {};
-
-  if (!id) {
-    logger.warn("Missing file ID in path");
-    return undefined;
-  }
-
-  return { id };
-};
-
 export const parseCommentPathParams = (event: APIGatewayProxyEvent) => {
   const { contextId, state } = event.pathParameters ?? {};
   if (!contextId) {

@@ -1,10 +1,5 @@
 import { User } from "../types/types";
-import {
-  StateAbbr,
-  UserRoles,
-  ZipRequestBody,
-  ZipRequestTypes,
-} from "@pasrr/shared";
+import { StateAbbr, UserRoles } from "@pasrr/shared";
 
 /** These roles are allowed to read data for any state */
 const statelessRoles = [
@@ -77,16 +72,4 @@ export const canReadAnyReport = (user: User) => {
 
 export const canModifyNotificationRecipients = (user: User) => {
   return user.role === UserRoles.APPROVER;
-};
-
-export const canRequestZip = (body: ZipRequestBody, user: User) => {
-  // TODO: add authorization rules for any additional PASRR zip request types
-  if (body.type === ZipRequestTypes.REPORT) {
-    if (user.role === UserRoles.STATE_USER) {
-      return body.report?.state === user.state;
-    } else {
-      return true;
-    }
-  }
-  return false;
 };
