@@ -8,14 +8,14 @@ import {
   Text,
   Divider,
   HStack,
+  Th,
 } from "@chakra-ui/react";
 import { Table } from "components";
 import { NavigateFunction, useNavigate } from "react-router";
 import { isCompleteStatus, LiteReport } from "@pasrr/shared";
 import { formatMonthDayYear, reportBasePath, useStore } from "utils";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import { getStatus } from "utils/other/status";
-import { ReportCommentDrawer } from "components/drawers/ReportCommentDrawer";
 
 interface DashboardTableProps {
   reports: LiteReport[];
@@ -27,7 +27,6 @@ interface TableProps extends DashboardTableProps {
   showAdminControlsColumn: boolean | undefined;
   navigate: NavigateFunction;
   userIsEndUser: boolean | undefined;
-  openCommentsDrawer: Function;
 }
 
 export const HorizontalTable = (props: TableProps) => {
@@ -35,14 +34,10 @@ export const HorizontalTable = (props: TableProps) => {
     <Table content={props.tableContent}>
       {props.reports.map((report) => (
         <Tr key={report.id}>
-          <Td
-            fontWeight={"bold"}
-            maxWidth={"14.25rem"}
-            fontSize="body_md"
-            padding="16px 16px 16px 0"
-          >
+          <Th scope="row" maxWidth="14.25rem">
             {report.name ?? "{Name of form}"}
-          </Td>
+          </Th>
+          <Td>{report.reportingYear}</Td>
           <Td>
             {!!report.lastEdited && formatMonthDayYear(report.lastEdited)}
           </Td>
@@ -61,13 +56,6 @@ export const HorizontalTable = (props: TableProps) => {
                 {isCompleteStatus(report.status)
                   ? "View Report"
                   : "Enter Active Report"}
-              </Button>
-              <Button
-                variant="link"
-                fontWeight="bold"
-                onClick={() => props.openCommentsDrawer(report)}
-              >
-                Comment
               </Button>
             </HStack>
           </Td>
@@ -89,6 +77,10 @@ export const VerticalTable = (props: TableProps) => {
                 {report.name}
               </Text>
             </HStack>
+          </div>
+          <div>
+            <Text variant="gray">Reporting year</Text>
+            <Text>{report.reportingYear}</Text>
           </div>
           <HStack gap="4rem">
             <div>
@@ -118,13 +110,6 @@ export const VerticalTable = (props: TableProps) => {
             >
               View Report
             </Button>
-            <Button
-              variant="link"
-              fontWeight="bold"
-              onClick={() => props.openCommentsDrawer(report)}
-            >
-              Comment
-            </Button>
           </HStack>
           <Divider></Divider>
         </Fragment>
@@ -136,25 +121,19 @@ export const VerticalTable = (props: TableProps) => {
 export const DashboardTable = ({ reports }: DashboardTableProps) => {
   const navigate = useNavigate();
   const { userIsAdmin, userIsEndUser } = useStore().user ?? {};
-  const [commentDrawerOpen, setCommentDrawerOpen] = useState(false);
-  const [selectedReport, setSelectedReport] = useState<LiteReport>();
-
-  const openCommentsDrawer = (report: LiteReport) => {
-    setSelectedReport(report);
-    setCommentDrawerOpen(true);
-  };
-
-  const closeCommentsDrawer = () => {
-    setSelectedReport(undefined);
-    setCommentDrawerOpen(false);
-  };
 
   // Translate role to defined behaviors
   const showReportSubmissionsColumn = userIsAdmin;
   const showAdminControlsColumn = userIsAdmin;
 
   // Build header columns based on defined behaviors per role
-  const headers = ["Submission name", "Last edited", "Edited by", "Status"];
+  const headers = [
+    "Submission name",
+    "Reporting year",
+    "Last edited",
+    "Edited by",
+    "Status",
+  ];
   if (showReportSubmissionsColumn) headers.push("#");
   headers.push("Actions");
 
@@ -173,7 +152,6 @@ export const DashboardTable = ({ reports }: DashboardTableProps) => {
           showAdminControlsColumn,
           navigate,
           userIsEndUser,
-          openCommentsDrawer,
         })}
       </Hide>
       <Show below="sm">
@@ -184,18 +162,8 @@ export const DashboardTable = ({ reports }: DashboardTableProps) => {
           showAdminControlsColumn,
           navigate,
           userIsEndUser,
-          openCommentsDrawer,
         })}
       </Show>
-      {selectedReport && (
-        <ReportCommentDrawer
-          modalDisclosure={{
-            isOpen: commentDrawerOpen,
-            onClose: closeCommentsDrawer,
-          }}
-          selectedReport={selectedReport}
-        />
-      )}
     </>
   );
 };

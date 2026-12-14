@@ -1,10 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Modal } from "components";
-import { Spinner, Flex } from "@chakra-ui/react";
-import {
-  createReport,
-  getReportsForState,
-} from "utils/api/requestMethods/report";
+import { Spinner, Flex, Text } from "@chakra-ui/react";
+import { createReport } from "utils/api/requestMethods/report";
 import {
   AlertTypes,
   CreateReportOptions,
@@ -15,7 +12,9 @@ import {
 import { useStore } from "utils";
 
 const verbiage = {
-  addReportHeader: "Add New PASRR Report",
+  addReportHeader: "Create a PASRR Report",
+  reportingYearHint: (reportingYear: number) =>
+    `You’re creating the annual PASRR report for reporting year ${reportingYear}. The reporting year covers all data collected from January 1 to December 31, ${reportingYear}. This action cannot be undone.`,
   copyReportHeader: (latestReport: LiteReport) => {
     const latestReportSubType = latestReport.subTypeKey;
     const latest = PasrrSubTypeMap[latestReportSubType];
@@ -32,38 +31,29 @@ export const CreateReportModal = ({
   reportType,
   modalDisclosure,
   reportHandler,
+  latestReport,
 }: Props) => {
   if (!isReportType(reportType)) return null;
 
   const [errorAlert, setErrorAlert] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
-  const [latestReport, setLatestReport] = useState<LiteReport | undefined>(
-    undefined
-  );
 
   const { devDate } = useStore();
 
-  useEffect(() => {
-    (async () => {
-      const reports = await getReportsForState(reportType, activeState);
-      if (reports?.length > 0) {
-        const latestReport = reports.reduce((latest, current) => {
-          if (latest.created > current.created) {
-            return latest;
-          } else {
-            return current;
-          }
-        }, reports[0]);
-        setLatestReport(latestReport);
-      }
-    })();
-  }, []);
+  // Dev tools store the date as an epoch-millisecond string
+  const parsedDevDate =
+    devDate && /^\d+$/.test(devDate) ? Number(devDate) : devDate;
+  const currentYear = (
+    parsedDevDate ? new Date(parsedDevDate) : new Date()
+  ).getFullYear();
+  const reportingYear = currentYear - 1;
 
   const onSubmit = async () => {
     setSubmitting(true);
 
     const reportOptions: CreateReportOptions = {
       mockDate: devDate,
+      reportingYear,
     };
 
     try {
@@ -91,7 +81,7 @@ export const CreateReportModal = ({
       content={{
         heading: `${!latestReport ? verbiage.addReportHeader : verbiage.copyReportHeader(latestReport)}`,
         subheading: `${!latestReport ? "" : verbiage.copyReportSubheader}`,
-        actionButtonText: submitting ? <Spinner size="md" /> : "Save",
+        actionButtonText: submitting ? <Spinner size="md" /> : "Create",
         closeButtonText: "Cancel",
       }}
       disableConfirm={submitting}
@@ -103,6 +93,7 @@ export const CreateReportModal = ({
             {errorAlert}
           </Alert>
         ) : null}
+        <Text>{verbiage.reportingYearHint(reportingYear)}</Text>
       </Flex>
     </Modal>
   );
@@ -116,4 +107,5 @@ interface Props {
     onClose: () => void;
   };
   reportHandler: (reportType: string, activeState: string) => void;
+  latestReport?: LiteReport;
 }
