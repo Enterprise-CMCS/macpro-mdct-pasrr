@@ -35,9 +35,7 @@ describe("<AdminToolsPage />", () => {
 
   test("renders the banner editor description", () => {
     expect(
-      screen.getByText(
-        "Create and edit announcement banners to display on state report dashboards."
-      )
+      screen.getByText("Create banners to display on report dashboard(s).")
     ).toBeVisible();
   });
 

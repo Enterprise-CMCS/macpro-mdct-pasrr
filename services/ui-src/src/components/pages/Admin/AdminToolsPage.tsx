@@ -27,8 +27,7 @@ export const AdminToolsPage = () => {
       text: "Banner editor",
       type: "link",
       to: "/admin/banner-editor",
-      description:
-        "Create and edit announcement banners to display on state report dashboards.",
+      description: "Create banners to display on report dashboard(s).",
     },
     {
       text: "Create a report",
@@ -41,7 +40,7 @@ export const AdminToolsPage = () => {
       type: "link",
       to: "/notifications",
       description:
-        "Assign CMS Project Officers to the states they manage and receive report notifications.",
+        "Assign CMS PASRR team members to the states they manage so they receive report notifications.",
       roles: [UserRoles.APPROVER],
     },
   ];
@@ -51,22 +50,24 @@ export const AdminToolsPage = () => {
 
   return (
     <PageTemplate>
-      <Heading as="h1" variant="h1" sx={sx.headerText}>
+      <Heading as="h1" variant="h1">
         Admin tools
       </Heading>
-      <List sx={sx.toolList}>
+      <List>
         {visibleTools.map((tool) => (
           <ListItem key={tool.text} sx={sx.toolItem}>
-            {tool.type === "link" ? (
-              <Link as={RouterLink} to={tool.to} sx={sx.toolLink}>
-                {tool.text}
-              </Link>
-            ) : (
-              <Button variant="link" onClick={tool.onClick} sx={sx.toolLink}>
-                {tool.text}
-              </Button>
-            )}
-            <Text sx={sx.toolDescription}>{tool.description}</Text>
+            <Text sx={sx.toolLink}>
+              {tool.type === "link" ? (
+                <Link as={RouterLink} to={tool.to}>
+                  {tool.text}
+                </Link>
+              ) : (
+                <Button variant="link" onClick={tool.onClick}>
+                  {tool.text}
+                </Button>
+              )}
+            </Text>
+            <Text>{tool.description}</Text>
           </ListItem>
         ))}
       </List>
@@ -81,20 +82,17 @@ export const AdminToolsPage = () => {
 };
 
 const sx = {
-  headerText: {
-    marginBottom: "spacer4",
-  },
-  toolList: {
-    padding: 0,
-    margin: 0,
-  },
   toolItem: {
+    borderTop: "1px solid",
+    borderColor: "gray_lighter",
+    marginBottom: "spacer2",
     paddingY: "spacer2",
+    "&:first-of-type": {
+      borderTop: 0,
+    },
   },
   toolLink: {
     fontWeight: "bold",
-  },
-  toolDescription: {
-    marginTop: "spacer1",
+    marginBottom: "spacer1",
   },
 };

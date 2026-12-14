@@ -757,5 +757,150 @@
         "Value": "ZZ"
       }
     ]
+  },
+  {
+    "username": "WY-stateuser@test.com",
+    "attributes": [
+      {
+        "Name": "email",
+        "Value": "WY-stateuser@test.com"
+      },
+      {
+        "Name": "given_name",
+        "Value": "Wyoming"
+      },
+      {
+        "Name": "family_name",
+        "Value": "Test"
+      },
+      {
+        "Name": "email_verified",
+        "Value": "true"
+      },
+      {
+        "Name": "custom:cms_roles",
+        "Value": "mdctpasrr-state-user"
+      },
+      {
+        "Name": "custom:cms_state",
+        "Value": "WY"
+      }
+    ]
+  },
+  {
+    "username": "OH-stateuser@test.com",
+    "attributes": [
+      {
+        "Name": "email",
+        "Value": "OH-stateuser@test.com"
+      },
+      {
+        "Name": "given_name",
+        "Value": "Ohio"
+      },
+      {
+        "Name": "family_name",
+        "Value": "Test"
+      },
+      {
+        "Name": "email_verified",
+        "Value": "true"
+      },
+      {
+        "Name": "custom:cms_roles",
+        "Value": "mdctpasrr-state-user"
+      },
+      {
+        "Name": "custom:cms_state",
+        "Value": "OH"
+      }
+    ]
+  },
+  {
+    "username": "CA-stateuser@test.com",
+    "attributes": [
+      {
+        "Name": "email",
+        "Value": "CA-stateuser@test.com"
+      },
+      {
+        "Name": "given_name",
+        "Value": "California"
+      },
+      {
+        "Name": "family_name",
+        "Value": "Test"
+      },
+      {
+        "Name": "email_verified",
+        "Value": "true"
+      },
+      {
+        "Name": "custom:cms_roles",
+        "Value": "mdctpasrr-state-user"
+      },
+      {
+        "Name": "custom:cms_state",
+        "Value": "CA"
+      }
+    ]
+  },
+  {
+    "username": "TX-stateuser@test.com",
+    "attributes": [
+      {
+        "Name": "email",
+        "Value": "TX-stateuser@test.com"
+      },
+      {
+        "Name": "given_name",
+        "Value": "Texas"
+      },
+      {
+        "Name": "family_name",
+        "Value": "Test"
+      },
+      {
+        "Name": "email_verified",
+        "Value": "true"
+      },
+      {
+        "Name": "custom:cms_roles",
+        "Value": "mdctpasrr-state-user"
+      },
+      {
+        "Name": "custom:cms_state",
+        "Value": "TX"
+      }
+    ]
+  },
+  {
+    "username": "AK",
+    "attributes": [
+      {
+        "Name": "email",
+        "Value": "AK-stateuser@test.com"
+      },
+      {
+        "Name": "given_name",
+        "Value": "Alaska"
+      },
+      {
+        "Name": "family_name",
+        "Value": "Test"
+      },
+      {
+        "Name": "email_verified",
+        "Value": "true"
+      },
+      {
+        "Name": "custom:cms_roles",
+        "Value": "mdctpasrr-state-user"
+      },
+      {
+        "Name": "custom:cms_state",
+        "Value": "AK"
+      }
+    ]
   }
 ]
