@@ -1,9 +1,8 @@
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   TextField,
   Dropdown,
   DropdownChangeObject,
-  DropdownOption,
   ChoiceList,
 } from "@cmsgov/design-system";
 import { Divider, Text, Spinner, Button, Flex } from "@chakra-ui/react";
@@ -15,6 +14,7 @@ import {
   LiteReport,
 } from "@pasrr/shared";
 import { acceptReport, releaseReport, useStore } from "utils";
+import { getStatus } from "utils/other/status";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import {
   createComment,
@@ -40,8 +40,7 @@ export const ReportCommentModal = ({
    * The comment UI is hidden unless the showAddCommentsUI LaunchDarkly flag is
    * on, so this modal only updates a report's status. The comment logic here and
    * the backend comment support are kept in case we need to bring it back.
-   * The SDK camelCases flag keys, so "showAddCommentsUI" is read as
-   * showAddCommentsUi.
+
    */
   const showCommentUI = !!useFlags()?.showAddCommentsUi;
 
@@ -65,7 +64,6 @@ export const ReportCommentModal = ({
   const [displayValue, setDisplayValue] = useState(initialValues);
   const [errorMessages, setErrorMessages] = useState(noErrorState);
   const [commentsLoading, setCommentsLoading] = useState<boolean>(false);
-  const [statusOptions, setStatusOptions] = useState<DropdownOption[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [pastComments, setPastComments] = useState<Comment[]>([]);
 
@@ -74,6 +72,12 @@ export const ReportCommentModal = ({
   const statusDisabled = status !== ReportStatus.SUBMITTED || !userIsAdmin;
   // Status is the only input while the comment UI is hidden, so require it
   const statusRequired = !showCommentUI;
+  const statusOptions = [...new Set([...AdminReportStatusOptions, status])].map(
+    (value) => ({
+      label: value === status ? getStatus(selectedReport) : value,
+      value,
+    })
+  );
 
   const fetchComments = async () => {
     setCommentsLoading(true);
@@ -95,15 +99,6 @@ export const ReportCommentModal = ({
 
   useEffect(() => {
     if (showCommentUI) fetchComments();
-    const statuses = new Set([...AdminReportStatusOptions, status]);
-    const statusOptions = [];
-    for (const status of statuses.values()) {
-      statusOptions.push({
-        label: status,
-        value: status,
-      });
-    }
-    setStatusOptions(statusOptions);
   }, []);
 
   const onChange = (
@@ -201,13 +196,9 @@ export const ReportCommentModal = ({
     }
   };
 
-  // Close without reloading reports. Wrapped so the close buttons' click event
-  // isn't passed through as onClose's shouldReload argument.
-  const closeModal = () => modalDisclosure.onClose();
-
   const modalProps = showCommentUI
     ? {
-        onConfirmHandler: closeModal,
+        onConfirmHandler: modalDisclosure.onClose,
         content: {
           heading: "Add comment to report",
           subheading: userIsAdmin
@@ -230,13 +221,7 @@ export const ReportCommentModal = ({
       };
 
   return (
-    <Modal
-      modalDisclosure={{
-        isOpen: modalDisclosure.isOpen,
-        onClose: closeModal,
-      }}
-      {...modalProps}
-    >
+    <Modal modalDisclosure={modalDisclosure} {...modalProps}>
       <Flex direction="column" gap="spacer4" marginBottom="spacer4">
         <Text fontSize="body_lg" fontWeight="body_lg">
           <b>Report:</b> {name}
@@ -271,7 +256,7 @@ export const ReportCommentModal = ({
           />
         )}
         {showCommentUI && (
-          <Fragment>
+          <>
             {userIsAdmin && (
               <ChoiceList
                 label="External or Internal Comment"
@@ -306,11 +291,11 @@ export const ReportCommentModal = ({
               rows={3}
               errorMessage={errorMessages.comment}
             />
-          </Fragment>
+          </>
         )}
       </Flex>
       {showCommentUI && (
-        <Fragment>
+        <>
           <Button
             onClick={onSubmit}
             isDisabled={commentsDisabled}
@@ -332,7 +317,7 @@ export const ReportCommentModal = ({
               userIsAdmin={userIsAdmin!}
             />
           ) : null}
-        </Fragment>
+        </>
       )}
     </Modal>
   );
@@ -341,7 +326,7 @@ export const ReportCommentModal = ({
 interface Props {
   modalDisclosure: {
     isOpen: boolean;
-    onClose: (shouldReport?: boolean) => void;
+    onClose: (shouldReload?: boolean) => void;
   };
   selectedReport: Report | LiteReport;
 }

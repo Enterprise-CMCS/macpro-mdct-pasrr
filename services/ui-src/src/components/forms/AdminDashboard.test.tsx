@@ -53,16 +53,20 @@ vi.mock("react-router", async (importOriginal) => ({
 
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
+const renderDashboard = async () => {
+  await act(async () => {
+    render(
+      <RouterWrappedComponent>
+        <AdminDashboard />
+      </RouterWrappedComponent>
+    );
+  });
+};
+
 describe("<AdminDashboard />", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    await act(async () => {
-      render(
-        <RouterWrappedComponent>
-          <AdminDashboard />
-        </RouterWrappedComponent>
-      );
-    });
+    await renderDashboard();
   });
   test("AdminDashboard renders", async () => {
     expect(
@@ -256,7 +260,7 @@ describe("<AdminDashboard />", () => {
     expect(mockUseNavigate).toHaveBeenCalled();
   });
 
-  test("Can open and close comment modal", async () => {
+  test("Can open and close update status modal", async () => {
     const updateStatusButton = screen.getAllByRole("button", {
       name: "Update Status",
     })[0];
@@ -271,14 +275,9 @@ describe("<AdminDashboard />", () => {
   });
 });
 describe("Update Status link", () => {
-  const renderDashboard = async () => {
-    await act(async () => {
-      render(
-        <RouterWrappedComponent>
-          <AdminDashboard />
-        </RouterWrappedComponent>
-      );
-    });
+  const renderDashboardRows = async () => {
+    await renderDashboard();
+    // Wait for the rows so a missing link isn't just rows still loading
     await waitFor(() =>
       expect(
         screen.getAllByRole("button", { name: "View Report" }).length
@@ -292,7 +291,7 @@ describe("Update Status link", () => {
 
   test("is shown to admin roles like approvers", async () => {
     mockedUseStore.mockReturnValue(mockApproverUserStore);
-    await renderDashboard();
+    await renderDashboardRows();
     expect(
       screen.getAllByRole("button", { name: "Update Status" }).length
     ).toBeGreaterThan(0);
@@ -300,7 +299,7 @@ describe("Update Status link", () => {
 
   test("is hidden from read-only users", async () => {
     mockedUseStore.mockReturnValue(mockHelpDeskUserStore);
-    await renderDashboard();
+    await renderDashboardRows();
     expect(
       screen.queryByRole("button", { name: "Update Status" })
     ).not.toBeInTheDocument();

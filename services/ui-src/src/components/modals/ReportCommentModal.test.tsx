@@ -183,48 +183,44 @@ describe("ReportCommentModal component", () => {
       ).not.toBeInTheDocument();
     });
 
-    test("Admin can release a submitted report", async () => {
-      const statusDropdown = screen.getAllByLabelText("Status")[1];
-      expect(statusDropdown).toBeEnabled();
-      await userEvent.click(statusDropdown);
-      await userEvent.click(screen.getByRole("option", { name: "Unlock" }));
-      await userEvent.click(
-        screen.getByRole("button", { name: "Update Status" })
-      );
-      expect(mockReleaseReport).toHaveBeenCalled();
-      expect(mockCloseHandler).toHaveBeenCalledWith(true);
-      expect(mockCreateComment).toHaveBeenCalledWith(
-        mockSubmittedReport.id,
-        mockSubmittedReport.state,
-        {
-          comment: "",
-          type: "report",
-          isInternal: false,
-          statusChange: "Unlock",
-        }
-      );
-    });
+    test.each([
+      { option: "Unlock", statusCall: mockReleaseReport },
+      { option: ReportStatus.ACCEPTED, statusCall: mockAcceptReport },
+    ])(
+      "Admin can change a submitted report to $option",
+      async ({ option, statusCall }) => {
+        const statusDropdown = screen.getAllByLabelText("Status")[1];
+        expect(statusDropdown).toBeEnabled();
+        await userEvent.click(statusDropdown);
+        await userEvent.click(screen.getByRole("option", { name: option }));
+        await userEvent.click(
+          screen.getByRole("button", { name: "Update Status" })
+        );
+        expect(statusCall).toHaveBeenCalledWith(mockSubmittedReport);
+        expect(mockCreateComment).toHaveBeenCalledWith(
+          mockSubmittedReport.id,
+          mockSubmittedReport.state,
+          {
+            comment: "",
+            type: "report",
+            isInternal: false,
+            statusChange: option,
+          }
+        );
+        expect(mockCloseHandler).toHaveBeenCalledWith(true);
+      }
+    );
+  });
 
-    test("Admin can accept a submitted report", async () => {
-      const statusDropdown = screen.getAllByLabelText("Status")[1];
-      expect(statusDropdown).toBeEnabled();
-      await userEvent.click(statusDropdown);
-      await userEvent.click(screen.getByRole("option", { name: "Accepted" }));
-      await userEvent.click(
-        screen.getByRole("button", { name: "Update Status" })
-      );
-      expect(mockAcceptReport).toHaveBeenCalled();
-      expect(mockCreateComment).toHaveBeenCalledWith(
-        mockSubmittedReport.id,
-        mockSubmittedReport.state,
-        {
-          comment: "",
-          type: "report",
-          isInternal: false,
-          statusChange: ReportStatus.ACCEPTED,
-        }
-      );
+  test("labels the current status the same way the dashboard does", async () => {
+    await renderReportCommentModalComponent({
+      ...mockReport,
+      status: ReportStatus.IN_PROGRESS,
+      submissionCount: 1,
     });
+    expect(screen.getAllByLabelText("Status")[1]).toHaveTextContent(
+      "In revision"
+    );
   });
 
   test("non-admin users cannot update status", async () => {
