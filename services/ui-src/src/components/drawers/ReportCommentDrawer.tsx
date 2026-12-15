@@ -29,24 +29,28 @@ const AdminReportStatusOptions = [
   "Unlock",
 ];
 
-/*
- * The comment UI ("Add comment to report" heading, "External or Internal
- * Comment" and "Comment" fields, and "Add comment" button) is hidden so this
- * drawer is only used to update a report's status. The comment logic in this
- * component and the backend comment support are intentionally kept so the
- * comment UI can be brought back in the future by setting this to true.
- * While hidden, the Status field is required, the footer button submits the
- * status change, and status changes are still saved as external (shared with
- * states) comments with no text so they show in the comment history.
- */
-const SHOW_COMMENT_UI = false;
-
 export const ReportCommentDrawer = ({
   modalDisclosure,
   selectedReport,
 }: Props) => {
   const { name, status, state, id } = selectedReport;
   const { userIsAdmin, userIsEndUser } = useStore().user ?? {};
+  const flags = useFlags();
+
+  /*
+   * The comment UI ("Add comment to report" heading, "External or Internal
+   * Comment" and "Comment" fields, and "Add comment" button) is hidden unless
+   * the showAddCommentsUI LaunchDarkly flag is on, so this drawer is only used
+   * to update a report's status. The comment logic in this component and the
+   * backend comment support are intentionally kept so the comment UI can be
+   * brought back in the future by turning the flag on.
+   * While hidden, the Status field is required, the footer button submits the
+   * status change, and status changes are still saved as external (shared with
+   * states) comments with no text so they show in the comment history.
+   * The LaunchDarkly SDK camelCases flag keys, so "showAddCommentsUI" is read
+   * as showAddCommentsUi.
+   */
+  const showCommentUI = !!flags?.showAddCommentsUi;
 
   const initialValues: {
     comment: string;
@@ -55,7 +59,7 @@ export const ReportCommentDrawer = ({
   } = {
     comment: "",
     status: status,
-    commentType: userIsAdmin && SHOW_COMMENT_UI ? "" : "external",
+    commentType: userIsAdmin && showCommentUI ? "" : "external",
   };
 
   const noErrorState = {
@@ -72,7 +76,7 @@ export const ReportCommentDrawer = ({
   const [submitting, setSubmitting] = useState(false);
   const [pastComments, setPastComments] = useState<Comment[]>([]);
 
-  const adminCommentsEnabled = useFlags()?.adminCommentsEnabled;
+  const adminCommentsEnabled = flags?.adminCommentsEnabled;
   const userCanAddComment =
     userIsEndUser || (userIsAdmin && adminCommentsEnabled);
   const commentsDisabled = !userCanAddComment;
@@ -80,7 +84,7 @@ export const ReportCommentDrawer = ({
   const commentsOptional = userIsAdmin;
   const statusDisabled = status !== ReportStatus.SUBMITTED || !userIsAdmin;
   // Status is the only input while the comment UI is hidden, so require it
-  const statusRequired = !SHOW_COMMENT_UI && !!userIsAdmin;
+  const statusRequired = !showCommentUI && !!userIsAdmin;
 
   const fetchComments = async () => {
     setCommentsLoading(true);
@@ -208,7 +212,7 @@ export const ReportCommentDrawer = ({
     }
   };
 
-  const adminSubheading = SHOW_COMMENT_UI
+  const adminSubheading = showCommentUI
     ? "Below CMS Project Officers can add comments or adjust the report status."
     : "Below CMS Project Officers can update the report status.";
   const userSpecificSubheading = userIsAdmin
@@ -218,14 +222,14 @@ export const ReportCommentDrawer = ({
   return (
     <Drawer
       modalDisclosure={modalDisclosure}
-      onConfirmHandler={SHOW_COMMENT_UI ? modalDisclosure.onClose : onSubmit}
-      submitting={!SHOW_COMMENT_UI && submitting}
-      disableConfirm={!SHOW_COMMENT_UI && (commentsDisabled || statusDisabled)}
+      onConfirmHandler={showCommentUI ? modalDisclosure.onClose : onSubmit}
+      submitting={!showCommentUI && submitting}
+      disableConfirm={!showCommentUI && (commentsDisabled || statusDisabled)}
       content={{
-        heading: SHOW_COMMENT_UI ? "Add comment to report" : undefined,
+        heading: showCommentUI ? "Add comment to report" : undefined,
         ariaLabel: "Update report status",
         subheading: userSpecificSubheading,
-        solidButtonText: SHOW_COMMENT_UI ? "Close" : "Update Status",
+        solidButtonText: showCommentUI ? "Close" : "Update Status",
       }}
     >
       <Flex direction="column" gap="spacer4" marginBottom="spacer4">
@@ -249,8 +253,8 @@ export const ReportCommentDrawer = ({
               disabled={statusDisabled}
               errorMessage={errorMessages.status}
             />
-            {/* Hidden on the UI for now; see SHOW_COMMENT_UI above */}
-            {SHOW_COMMENT_UI && (
+            {/* Hidden unless the showAddCommentsUI flag is on; see showCommentUI */}
+            {showCommentUI && (
               <ChoiceList
                 label="External or Internal Comment"
                 hint="Choose whether this comment is hidden from the state or shared."
@@ -269,8 +273,8 @@ export const ReportCommentDrawer = ({
             )}
           </Fragment>
         )}
-        {/* Hidden on the UI for now; see SHOW_COMMENT_UI above */}
-        {SHOW_COMMENT_UI && (
+        {/* Hidden unless the showAddCommentsUI flag is on; see showCommentUI */}
+        {showCommentUI && (
           <TextField
             name={"comment"}
             label={
@@ -290,8 +294,8 @@ export const ReportCommentDrawer = ({
           />
         )}
       </Flex>
-      {/* Hidden on the UI for now; see SHOW_COMMENT_UI above */}
-      {SHOW_COMMENT_UI && (
+      {/* Hidden unless the showAddCommentsUI flag is on; see showCommentUI */}
+      {showCommentUI && (
         <Button
           onClick={onSubmit}
           isDisabled={commentsDisabled}

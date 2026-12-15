@@ -83,6 +83,10 @@ describe("ReportCommentDrawer component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockedUseStore.mockReturnValue(mockAdminUserStore);
+    // showAddCommentsUi is off by default, so the comment UI is hidden
+    mockFlags.mockReturnValue({
+      adminCommentsEnabled: true,
+    });
   });
   describe("unsubmitted report", () => {
     beforeEach(async () => {
@@ -297,6 +301,156 @@ describe("ReportCommentDrawer component", () => {
       expect(
         screen.queryByRole("textbox", { name: /Comment/i })
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("with showAddCommentsUI flag on", () => {
+    beforeEach(() => {
+      mockFlags.mockReturnValue({
+        adminCommentsEnabled: true,
+        showAddCommentsUi: true,
+      });
+    });
+
+    test("shows the comment UI with an optional status", async () => {
+      await renderReportCommentDrawerComponent();
+      expect(
+        screen.getByRole("heading", { name: "Add comment to report" })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "Below CMS Project Officers can add comments or adjust the report status."
+        )
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByLabelText("Status (optional)")[1]
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("External or Internal Comment")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("textbox", { name: "Comment(optional)" })
+      ).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Add comment" })).toBeEnabled();
+      expect(
+        screen.queryByRole("button", { name: "Update Status" })
+      ).not.toBeInTheDocument();
+    });
+
+    test("footer Close button closes the drawer", async () => {
+      await renderReportCommentDrawerComponent();
+      // Header close link and footer Close button
+      const closeButtons = screen.getAllByRole("button", { name: "Close" });
+      expect(closeButtons).toHaveLength(2);
+      await userEvent.click(closeButtons[1]);
+      expect(mockCloseHandler).toHaveBeenCalledTimes(1);
+      expect(mockCreateComment).not.toHaveBeenCalled();
+    });
+
+    test("admin user can save an external comment", async () => {
+      await renderReportCommentDrawerComponent();
+      await userEvent.type(
+        screen.getByRole("textbox", { name: "Comment(optional)" }),
+        "Test comment"
+      );
+      await userEvent.click(screen.getByText("External (Shared with States)"));
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(mockCreateComment).toHaveBeenCalledWith(
+        mockReport.id,
+        mockReport.state,
+        {
+          comment: "Test comment",
+          type: "report",
+          isInternal: false,
+        }
+      );
+    });
+
+    test("admin user can make internal comments", async () => {
+      await renderReportCommentDrawerComponent();
+      await userEvent.type(
+        screen.getByRole("textbox", { name: "Comment(optional)" }),
+        "Test comment"
+      );
+      await userEvent.click(screen.getByText("Internal (CMS Only)"));
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(mockCreateComment).toHaveBeenCalledWith(
+        mockReport.id,
+        mockReport.state,
+        {
+          comment: "Test comment",
+          type: "report",
+          isInternal: true,
+        }
+      );
+    });
+
+    test("admin user gets error if they do not select a comment type", async () => {
+      await renderReportCommentDrawerComponent();
+      await userEvent.type(
+        screen.getByRole("textbox", { name: "Comment(optional)" }),
+        "Test comment"
+      );
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(screen.getByText("Please select a comment type.")).toBeVisible();
+      expect(mockCreateComment).not.toHaveBeenCalled();
+    });
+
+    test("admin user must change status or provide a comment to submit", async () => {
+      await renderReportCommentDrawerComponent();
+      await userEvent.click(screen.getByText("External (Shared with States)"));
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(
+        screen.getByText("Must change Status or provide a Comment to submit.")
+      ).toBeVisible();
+      expect(mockCreateComment).not.toHaveBeenCalled();
+    });
+
+    test("admin user can accept a submitted report", async () => {
+      await renderReportCommentDrawerComponent(mockSubmittedReport);
+      await userEvent.click(screen.getAllByLabelText("Status (optional)")[1]);
+      await userEvent.click(screen.getByRole("option", { name: "Accepted" }));
+      await userEvent.click(screen.getByText("External (Shared with States)"));
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(mockAcceptReport).toHaveBeenCalled();
+      expect(mockCreateComment).toHaveBeenCalledWith(
+        mockSubmittedReport.id,
+        mockSubmittedReport.state,
+        {
+          comment: "",
+          type: "report",
+          isInternal: false,
+          statusChange: ReportStatus.ACCEPTED,
+        }
+      );
+    });
+
+    test("state user must leave a comment to submit", async () => {
+      mockedUseStore.mockReturnValue(mockUseStore);
+      await renderReportCommentDrawerComponent();
+      expect(screen.getByRole("textbox", { name: "Comment" })).toBeEnabled();
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(screen.getByText("A comment is required.")).toBeVisible();
+    });
+
+    test("admin user cannot edit comment when adminCommentsEnabled is false", async () => {
+      mockFlags.mockReturnValue({
+        adminCommentsEnabled: false,
+        showAddCommentsUi: true,
+      });
+      await renderReportCommentDrawerComponent();
+      expect(
+        screen.getByRole("textbox", { name: "Comment(optional)" })
+      ).toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: "Add comment" })
+      ).toBeDisabled();
+    });
+
+    test("other users can never edit comment", async () => {
+      mockedUseStore.mockReturnValue(mockHelpDeskUserStore);
+      await renderReportCommentDrawerComponent();
+      expect(screen.getByRole("textbox", { name: "Comment" })).toBeDisabled();
     });
   });
 
