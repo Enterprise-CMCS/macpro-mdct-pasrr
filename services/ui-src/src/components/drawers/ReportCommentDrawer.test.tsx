@@ -97,9 +97,14 @@ describe("ReportCommentDrawer component", () => {
           "Below CMS Project Officers can update the report status."
         )
       ).toBeInTheDocument();
-      expect(
-        screen.getAllByLabelText("Status (optional)")[1]
-      ).toBeInTheDocument();
+      expect(screen.getAllByLabelText("StatusRequired")[1]).toBeInTheDocument();
+    });
+
+    test("marks the status dropdown as required", () => {
+      const requiredTags = screen.getAllByText("Required");
+      expect(requiredTags.length).toBeGreaterThan(0);
+      requiredTags.forEach((tag) => expect(tag).toHaveClass("requiredText"));
+      expect(screen.queryByText(/\(optional\)/)).not.toBeInTheDocument();
     });
 
     test("hides the comment UI", () => {
@@ -123,7 +128,7 @@ describe("ReportCommentDrawer component", () => {
     });
 
     test("Status dropdown and Update Status button disabled for unsubmitted report", async () => {
-      const statusDropdown = screen.getAllByLabelText("Status (optional)")[1];
+      const statusDropdown = screen.getAllByLabelText("StatusRequired")[1];
       expect(statusDropdown).toBeDisabled();
       expect(
         screen.getByRole("button", { name: "Update Status" })
@@ -136,16 +141,30 @@ describe("ReportCommentDrawer component", () => {
       await renderReportCommentDrawerComponent(mockSubmittedReport);
     });
 
-    test("Admin must change status to submit", async () => {
+    test("Admin must select a new status to submit", async () => {
       await userEvent.click(
         screen.getByRole("button", { name: "Update Status" })
       );
-      expect(screen.getByText("Must change Status to submit.")).toBeVisible();
+      expect(screen.getByText("A new status is required.")).toBeVisible();
+      expect(mockReleaseReport).not.toHaveBeenCalled();
+      expect(mockAcceptReport).not.toHaveBeenCalled();
       expect(mockCreateComment).not.toHaveBeenCalled();
     });
 
+    test("Status error clears after selecting a new status", async () => {
+      await userEvent.click(
+        screen.getByRole("button", { name: "Update Status" })
+      );
+      expect(screen.getByText("A new status is required.")).toBeVisible();
+      await userEvent.click(screen.getAllByLabelText("StatusRequired")[1]);
+      await userEvent.click(screen.getByRole("option", { name: "Accepted" }));
+      expect(
+        screen.queryByText("A new status is required.")
+      ).not.toBeInTheDocument();
+    });
+
     test("Admin can release a submitted report", async () => {
-      const statusDropdown = screen.getAllByLabelText("Status (optional)")[1];
+      const statusDropdown = screen.getAllByLabelText("StatusRequired")[1];
       expect(statusDropdown).toBeEnabled();
       await userEvent.click(statusDropdown);
       await userEvent.click(screen.getByRole("option", { name: "Unlock" }));
@@ -167,7 +186,7 @@ describe("ReportCommentDrawer component", () => {
     });
 
     test("Admin can accept a submitted report", async () => {
-      const statusDropdown = screen.getAllByLabelText("Status (optional)")[1];
+      const statusDropdown = screen.getAllByLabelText("StatusRequired")[1];
       expect(statusDropdown).toBeEnabled();
       await userEvent.click(statusDropdown);
       await userEvent.click(screen.getByRole("option", { name: "Accepted" }));

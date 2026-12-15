@@ -14,7 +14,7 @@ import {
   Comment,
   LiteReport,
 } from "@pasrr/shared";
-import { acceptReport, releaseReport, useStore } from "utils";
+import { acceptReport, optionalTag, releaseReport, useStore } from "utils";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import {
   createComment,
@@ -35,9 +35,9 @@ const AdminReportStatusOptions = [
  * drawer is only used to update a report's status. The comment logic in this
  * component and the backend comment support are intentionally kept so the
  * comment UI can be brought back in the future by setting this to true.
- * While hidden, the footer button submits the status change, and status
- * changes are still saved as external (shared with states) comments with no
- * text so they show in the comment history.
+ * While hidden, the Status field is required, the footer button submits the
+ * status change, and status changes are still saved as external (shared with
+ * states) comments with no text so they show in the comment history.
  */
 const SHOW_COMMENT_UI = false;
 
@@ -79,6 +79,8 @@ export const ReportCommentDrawer = ({
 
   const commentsOptional = userIsAdmin;
   const statusDisabled = status !== ReportStatus.SUBMITTED || !userIsAdmin;
+  // Status is the only input while the comment UI is hidden, so require it
+  const statusRequired = !SHOW_COMMENT_UI && !!userIsAdmin;
 
   const fetchComments = async () => {
     setCommentsLoading(true);
@@ -145,6 +147,14 @@ export const ReportCommentDrawer = ({
       }
 
       const didStatusChange = displayValue.status !== status;
+      if (statusRequired && !didStatusChange) {
+        setErrorMessages({
+          ...noErrorState,
+          status: "A new status is required.",
+        });
+        return;
+      }
+
       const commentsEmpty = displayValue.comment.trim() === "";
       if (commentsEmpty && !commentsOptional) {
         setErrorMessages({
@@ -158,9 +168,7 @@ export const ReportCommentDrawer = ({
       if ((!didStatusChange || !commentsOptional) && commentsEmpty) {
         setErrorMessages({
           ...errorMessages,
-          overall: SHOW_COMMENT_UI
-            ? "Must change Status or provide a Comment to submit."
-            : "Must change Status to submit.",
+          overall: "Must change Status or provide a Comment to submit.",
         });
         return;
       }
@@ -233,12 +241,7 @@ export const ReportCommentDrawer = ({
         {userIsAdmin && (
           <Fragment>
             <Dropdown
-              label={
-                <>
-                  Status
-                  <span className="optionalText"> (optional)</span>
-                </>
-              }
+              label={optionalTag({ label: "Status", required: statusRequired })}
               name="status"
               onChange={onChange}
               options={statusOptions}
