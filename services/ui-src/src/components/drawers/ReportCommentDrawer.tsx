@@ -29,6 +29,18 @@ const AdminReportStatusOptions = [
   "Unlock",
 ];
 
+/*
+ * The comment UI ("Add comment to report" heading, "External or Internal
+ * Comment" and "Comment" fields, and "Add comment" button) is hidden so this
+ * drawer is only used to update a report's status. The comment logic in this
+ * component and the backend comment support are intentionally kept so the
+ * comment UI can be brought back in the future by setting this to true.
+ * While hidden, the footer button submits the status change, and status
+ * changes are still saved as external (shared with states) comments with no
+ * text so they show in the comment history.
+ */
+const SHOW_COMMENT_UI = false;
+
 export const ReportCommentDrawer = ({
   modalDisclosure,
   selectedReport,
@@ -43,7 +55,7 @@ export const ReportCommentDrawer = ({
   } = {
     comment: "",
     status: status,
-    commentType: userIsAdmin ? "" : "external",
+    commentType: userIsAdmin && SHOW_COMMENT_UI ? "" : "external",
   };
 
   const noErrorState = {
@@ -146,7 +158,9 @@ export const ReportCommentDrawer = ({
       if ((!didStatusChange || !commentsOptional) && commentsEmpty) {
         setErrorMessages({
           ...errorMessages,
-          overall: "Must change Status or provide a Comment to submit.",
+          overall: SHOW_COMMENT_UI
+            ? "Must change Status or provide a Comment to submit."
+            : "Must change Status to submit.",
         });
         return;
       }
@@ -186,18 +200,24 @@ export const ReportCommentDrawer = ({
     }
   };
 
-  const userSpecificSubheading = userIsAdmin
+  const adminSubheading = SHOW_COMMENT_UI
     ? "Below CMS Project Officers can add comments or adjust the report status."
+    : "Below CMS Project Officers can update the report status.";
+  const userSpecificSubheading = userIsAdmin
+    ? adminSubheading
     : "Enter a comment below to comment on the report. A notification will be sent to your CMS Project Officer.";
 
   return (
     <Drawer
       modalDisclosure={modalDisclosure}
-      onConfirmHandler={modalDisclosure.onClose}
+      onConfirmHandler={SHOW_COMMENT_UI ? modalDisclosure.onClose : onSubmit}
+      submitting={!SHOW_COMMENT_UI && submitting}
+      disableConfirm={!SHOW_COMMENT_UI && (commentsDisabled || statusDisabled)}
       content={{
-        heading: "Add comment to report",
+        heading: SHOW_COMMENT_UI ? "Add comment to report" : undefined,
+        ariaLabel: "Update report status",
         subheading: userSpecificSubheading,
-        solidButtonText: "Close",
+        solidButtonText: SHOW_COMMENT_UI ? "Close" : "Update Status",
       }}
     >
       <Flex direction="column" gap="spacer4" marginBottom="spacer4">
@@ -226,49 +246,58 @@ export const ReportCommentDrawer = ({
               disabled={statusDisabled}
               errorMessage={errorMessages.status}
             />
-            <ChoiceList
-              label="External or Internal Comment"
-              hint="Choose whether this comment is hidden from the state or shared."
-              name="commentType"
-              type="radio"
-              onChange={onChange}
-              errorMessage={errorMessages.commentType}
-              choices={[
-                {
-                  label: "External (Shared with States)",
-                  value: "external",
-                },
-                { label: "Internal (CMS Only)", value: "internal" },
-              ]}
-            />
+            {/* Hidden on the UI for now; see SHOW_COMMENT_UI above */}
+            {SHOW_COMMENT_UI && (
+              <ChoiceList
+                label="External or Internal Comment"
+                hint="Choose whether this comment is hidden from the state or shared."
+                name="commentType"
+                type="radio"
+                onChange={onChange}
+                errorMessage={errorMessages.commentType}
+                choices={[
+                  {
+                    label: "External (Shared with States)",
+                    value: "external",
+                  },
+                  { label: "Internal (CMS Only)", value: "internal" },
+                ]}
+              />
+            )}
           </Fragment>
         )}
-        <TextField
-          name={"comment"}
-          label={
-            <>
-              Comment
-              {commentsOptional && (
-                <span className="optionalText"> (optional)</span>
-              )}
-            </>
-          }
-          onChange={onChange}
-          value={displayValue.comment}
-          disabled={commentsDisabled}
-          multiline
-          rows={3}
-          errorMessage={errorMessages.comment}
-        />
+        {/* Hidden on the UI for now; see SHOW_COMMENT_UI above */}
+        {SHOW_COMMENT_UI && (
+          <TextField
+            name={"comment"}
+            label={
+              <>
+                Comment
+                {commentsOptional && (
+                  <span className="optionalText"> (optional)</span>
+                )}
+              </>
+            }
+            onChange={onChange}
+            value={displayValue.comment}
+            disabled={commentsDisabled}
+            multiline
+            rows={3}
+            errorMessage={errorMessages.comment}
+          />
+        )}
       </Flex>
-      <Button
-        onClick={onSubmit}
-        isDisabled={commentsDisabled}
-        isLoading={submitting}
-        variant="outline"
-      >
-        Add comment
-      </Button>
+      {/* Hidden on the UI for now; see SHOW_COMMENT_UI above */}
+      {SHOW_COMMENT_UI && (
+        <Button
+          onClick={onSubmit}
+          isDisabled={commentsDisabled}
+          isLoading={submitting}
+          variant="outline"
+        >
+          Add comment
+        </Button>
+      )}
       <Divider marginTop={"spacer3"} borderColor={"black"} />
       {commentsLoading ? (
         <Flex gap="spacer2" alignItems="center" marginTop="spacer4">

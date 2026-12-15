@@ -258,11 +258,11 @@ describe("<AdminDashboard />", () => {
     })[0];
     await userEvent.click(updateStatusButton);
     expect(
-      screen.getByRole("heading", { name: /Add comment to/ })
+      screen.getByRole("dialog", { name: "Update report status" })
     ).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: "Close" })[0]);
     expect(
-      screen.queryByRole("heading", { name: /Add comment to/ })
+      screen.queryByRole("dialog", { name: "Update report status" })
     ).not.toBeInTheDocument();
   });
 });
