@@ -37,17 +37,11 @@ export const Drawer = ({
       size={isMobile ? "sm" : "md"}
     >
       <DrawerOverlay />
-      <DrawerContent
-        maxWidth={"576px"}
-        sx={sx.modalContent}
-        aria-label={content.ariaLabel}
-      >
+      <DrawerContent maxWidth={"576px"} sx={sx.modalContent}>
         <Flex sx={sx.headerContainer}>
-          {content.heading && (
-            <DrawerHeader sx={sx.modalHeaderText}>
-              <Heading as="h1">{content.heading}</Heading>
-            </DrawerHeader>
-          )}
+          <DrawerHeader sx={sx.modalHeaderText}>
+            <Heading as="h1">{content.heading}</Heading>
+          </DrawerHeader>
           <Button
             leftIcon={<Image src={closeIcon} alt="Close" />}
             variant="link"
@@ -101,9 +95,7 @@ interface Props {
     onClose: () => void;
   };
   content: {
-    heading?: string;
-    // Accessible name for the drawer when there is no visible heading
-    ariaLabel?: string;
+    heading: string;
     subheading?: string;
     solidButtonText: string | ReactNode;
     outlineButtonText?: string;
@@ -155,8 +147,6 @@ const sx = {
   },
   close: {
     position: "relative",
-    // Keep the close button right-aligned when there is no heading
-    marginLeft: "auto",
     display: "flex",
     alignItems: "flex-start",
     width: "78px",

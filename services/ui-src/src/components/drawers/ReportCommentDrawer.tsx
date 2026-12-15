@@ -14,7 +14,7 @@ import {
   Comment,
   LiteReport,
 } from "@pasrr/shared";
-import { acceptReport, optionalTag, releaseReport, useStore } from "utils";
+import { acceptReport, releaseReport, useStore } from "utils";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import {
   createComment,
@@ -44,9 +44,10 @@ export const ReportCommentDrawer = ({
    * to update a report's status. The comment logic in this component and the
    * backend comment support are intentionally kept so the comment UI can be
    * brought back in the future by turning the flag on.
-   * While hidden, the Status field is required, the footer button submits the
-   * status change, and status changes are still saved as external (shared with
-   * states) comments with no text so they show in the comment history.
+   * While hidden, the drawer is titled "Update report status", a new Status
+   * must be selected (no requirement tag is shown), the footer button submits
+   * the status change, and status changes are still saved as external (shared
+   * with states) comments with no text so they show in the comment history.
    * The LaunchDarkly SDK camelCases flag keys, so "showAddCommentsUI" is read
    * as showAddCommentsUi.
    */
@@ -226,8 +227,9 @@ export const ReportCommentDrawer = ({
       submitting={!showCommentUI && submitting}
       disableConfirm={!showCommentUI && (commentsDisabled || statusDisabled)}
       content={{
-        heading: showCommentUI ? "Add comment to report" : undefined,
-        ariaLabel: "Update report status",
+        heading: showCommentUI
+          ? "Add comment to report"
+          : "Update report status",
         subheading: userSpecificSubheading,
         solidButtonText: showCommentUI ? "Close" : "Update Status",
       }}
@@ -245,7 +247,14 @@ export const ReportCommentDrawer = ({
         {userIsAdmin && (
           <Fragment>
             <Dropdown
-              label={optionalTag({ label: "Status", required: statusRequired })}
+              label={
+                <>
+                  Status
+                  {!statusRequired && (
+                    <span className="optionalText"> (optional)</span>
+                  )}
+                </>
+              }
               name="status"
               onChange={onChange}
               options={statusOptions}
