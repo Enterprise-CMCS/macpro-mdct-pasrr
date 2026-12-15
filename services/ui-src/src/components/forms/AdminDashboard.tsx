@@ -32,7 +32,7 @@ import {
 } from "utils";
 import { MultiSelect } from "./Multiselect";
 import closeTag from "assets/icons/close/icon_close_tag.svg";
-import { ReportCommentDrawer } from "components/drawers/ReportCommentDrawer";
+import { ReportCommentModal } from "components/modals/ReportCommentModal";
 import { getStatus } from "utils/other/status";
 import { getAssignedStatesByEmail } from "utils/api/requestMethods/notificationRecipients";
 import { useFlags } from "launchdarkly-react-client-sdk";
@@ -64,7 +64,7 @@ export const AdminDashboard = () => {
     type: SORT_TYPE;
   }>({ sort: "", type: SORT_TYPE.DEFAULT });
 
-  const [commentDrawerOpen, setCommentDrawerOpen] = useState(false);
+  const [commentModalOpen, setCommentModalOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState<Report>();
   const [reportingYearFilter, setReportingYearFilter] = useState(ALL_YEARS);
   const { email: userEmail, userRole } = useStore().user ?? {};
@@ -165,14 +165,14 @@ export const AdminDashboard = () => {
     setStatesHandler(remainingTags);
   };
 
-  const openCommentsDrawer = (report: Report) => {
+  const openCommentsModal = (report: Report) => {
     setSelectedReport(report);
-    setCommentDrawerOpen(true);
+    setCommentModalOpen(true);
   };
 
-  const closeCommentsDrawer = (shouldReload?: boolean) => {
+  const closeCommentsModal = (shouldReload?: boolean) => {
     setSelectedReport(undefined);
-    setCommentDrawerOpen(false);
+    setCommentModalOpen(false);
     if (shouldReload) reloadReports(ReportType.PASRR);
   };
 
@@ -189,7 +189,7 @@ export const AdminDashboard = () => {
           <Button
             variant="link"
             fontWeight="bold"
-            onClick={() => openCommentsDrawer(report)}
+            onClick={() => openCommentsModal(report)}
           >
             Update Status
           </Button>
@@ -383,10 +383,10 @@ export const AdminDashboard = () => {
         )}
       </Stack>
       {selectedReport && (
-        <ReportCommentDrawer
+        <ReportCommentModal
           modalDisclosure={{
-            isOpen: commentDrawerOpen,
-            onClose: closeCommentsDrawer,
+            isOpen: commentModalOpen,
+            onClose: closeCommentsModal,
           }}
           selectedReport={selectedReport}
         />

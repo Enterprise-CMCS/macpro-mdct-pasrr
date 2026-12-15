@@ -252,7 +252,7 @@ describe("<AdminDashboard />", () => {
     expect(mockUseNavigate).toHaveBeenCalled();
   });
 
-  test("Can open and close comment drawer", async () => {
+  test("Can open and close comment modal", async () => {
     const updateStatusButton = screen.getAllByRole("button", {
       name: "Update Status",
     })[0];

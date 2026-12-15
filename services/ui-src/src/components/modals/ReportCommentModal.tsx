@@ -21,7 +21,7 @@ import {
   getComments,
 } from "utils/api/requestMethods/commentMethods";
 import { PreviousComments } from "./PreviousComments";
-import { Drawer } from "./Drawer";
+import { Modal } from "./Modal";
 
 const AdminReportStatusOptions = [
   ReportStatus.SUBMITTED,
@@ -29,7 +29,7 @@ const AdminReportStatusOptions = [
   "Unlock",
 ];
 
-export const ReportCommentDrawer = ({
+export const ReportCommentModal = ({
   modalDisclosure,
   selectedReport,
 }: Props) => {
@@ -39,12 +39,13 @@ export const ReportCommentDrawer = ({
 
   /*
    * The comment UI ("Add comment to report" heading, "External or Internal
-   * Comment" and "Comment" fields, and "Add comment" button) is hidden unless
-   * the showAddCommentsUI LaunchDarkly flag is on, so this drawer is only used
-   * to update a report's status. The comment logic in this component and the
-   * backend comment support are intentionally kept so the comment UI can be
-   * brought back in the future by turning the flag on.
-   * While hidden, the drawer is titled "Update report status", a new Status
+   * Comment" and "Comment" fields, "Add comment" button, and previous
+   * comments) is hidden unless the showAddCommentsUI LaunchDarkly flag is on,
+   * so this modal is only used to update a report's status. Previous comments
+   * are only fetched when the flag is on. The comment logic in this component
+   * and the backend comment support are intentionally kept so the comment UI
+   * can be brought back in the future by turning the flag on.
+   * While hidden, the modal is titled "Update report status", a new Status
    * must be selected (no requirement tag is shown), the footer button submits
    * the status change, and status changes are still saved as external (shared
    * with states) comments with no text so they show in the comment history.
@@ -106,7 +107,8 @@ export const ReportCommentDrawer = ({
   };
 
   useEffect(() => {
-    fetchComments();
+    // Previous comments are only fetched when the comment UI is shown
+    if (showCommentUI) fetchComments();
     const statuses = new Set([...AdminReportStatusOptions, status]);
     const statusOptions = [];
     for (const status of statuses.values()) {
@@ -220,10 +222,17 @@ export const ReportCommentDrawer = ({
     ? adminSubheading
     : "Enter a comment below to comment on the report. A notification will be sent to your CMS Project Officer.";
 
+  // Close without reloading reports. Wrapped so the close buttons' click event
+  // isn't passed through as onClose's shouldReload argument.
+  const closeModal = () => modalDisclosure.onClose();
+
   return (
-    <Drawer
-      modalDisclosure={modalDisclosure}
-      onConfirmHandler={showCommentUI ? modalDisclosure.onClose : onSubmit}
+    <Modal
+      modalDisclosure={{
+        isOpen: modalDisclosure.isOpen,
+        onClose: closeModal,
+      }}
+      onConfirmHandler={showCommentUI ? closeModal : onSubmit}
       submitting={!showCommentUI && submitting}
       disableConfirm={!showCommentUI && (commentsDisabled || statusDisabled)}
       content={{
@@ -231,7 +240,8 @@ export const ReportCommentDrawer = ({
           ? "Add comment to report"
           : "Update report status",
         subheading: userSpecificSubheading,
-        solidButtonText: showCommentUI ? "Close" : "Update Status",
+        actionButtonText: showCommentUI ? "Close" : "Update Status",
+        closeButtonText: showCommentUI ? undefined : "Cancel",
       }}
     >
       <Flex direction="column" gap="spacer4" marginBottom="spacer4">
@@ -305,26 +315,31 @@ export const ReportCommentDrawer = ({
       </Flex>
       {/* Hidden unless the showAddCommentsUI flag is on; see showCommentUI */}
       {showCommentUI && (
-        <Button
-          onClick={onSubmit}
-          isDisabled={commentsDisabled}
-          isLoading={submitting}
-          variant="outline"
-        >
-          Add comment
-        </Button>
+        <Fragment>
+          <Button
+            onClick={onSubmit}
+            isDisabled={commentsDisabled}
+            isLoading={submitting}
+            variant="outline"
+          >
+            Add comment
+          </Button>
+          <Divider marginTop={"spacer3"} borderColor={"black"} />
+          {commentsLoading ? (
+            <Flex gap="spacer2" alignItems="center" marginTop="spacer4">
+              <Spinner size="md" />
+              <Text>Comments loading...</Text>
+            </Flex>
+          ) : null}
+          {pastComments.length > 0 ? (
+            <PreviousComments
+              comments={pastComments}
+              userIsAdmin={userIsAdmin!}
+            />
+          ) : null}
+        </Fragment>
       )}
-      <Divider marginTop={"spacer3"} borderColor={"black"} />
-      {commentsLoading ? (
-        <Flex gap="spacer2" alignItems="center" marginTop="spacer4">
-          <Spinner size="md" />
-          <Text>Comments loading...</Text>
-        </Flex>
-      ) : null}
-      {pastComments.length > 0 ? (
-        <PreviousComments comments={pastComments} userIsAdmin={userIsAdmin!} />
-      ) : null}
-    </Drawer>
+    </Modal>
   );
 };
 
