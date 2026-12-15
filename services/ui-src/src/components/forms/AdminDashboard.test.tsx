@@ -13,7 +13,11 @@ import { mockReport, mockReport2 } from "utils/testing/mockForm";
 import userEvent from "@testing-library/user-event";
 import { testA11yAct } from "utils/testing/commonTests";
 import { useStore } from "utils";
-import { mockAdminUserStore } from "utils/testing/setupTest";
+import {
+  mockAdminUserStore,
+  mockApproverUserStore,
+  mockHelpDeskUserStore,
+} from "utils/testing/setupTest";
 
 vi.mock("utils/state/useStore");
 const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
@@ -263,6 +267,42 @@ describe("<AdminDashboard />", () => {
     await userEvent.click(screen.getAllByRole("button", { name: "Close" })[0]);
     expect(
       screen.queryByRole("dialog", { name: "Update report status" })
+    ).not.toBeInTheDocument();
+  });
+});
+describe("Update Status link", () => {
+  const renderDashboard = async () => {
+    await act(async () => {
+      render(
+        <RouterWrappedComponent>
+          <AdminDashboard />
+        </RouterWrappedComponent>
+      );
+    });
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("button", { name: "View Report" }).length
+      ).toBeGreaterThan(0)
+    );
+  };
+
+  afterEach(() => {
+    mockedUseStore.mockReturnValue(mockAdminUserStore);
+  });
+
+  test("is shown to admin roles like approvers", async () => {
+    mockedUseStore.mockReturnValue(mockApproverUserStore);
+    await renderDashboard();
+    expect(
+      screen.getAllByRole("button", { name: "Update Status" }).length
+    ).toBeGreaterThan(0);
+  });
+
+  test("is hidden from read-only users", async () => {
+    mockedUseStore.mockReturnValue(mockHelpDeskUserStore);
+    await renderDashboard();
+    expect(
+      screen.queryByRole("button", { name: "Update Status" })
     ).not.toBeInTheDocument();
   });
 });

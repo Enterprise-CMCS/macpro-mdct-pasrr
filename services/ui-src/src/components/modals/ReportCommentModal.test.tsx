@@ -46,13 +46,9 @@ vi.mock("utils/api/requestMethods/commentMethods", () => ({
 vi.mock("utils/state/useStore");
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
 const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
-mockedUseStore.mockReturnValue(mockUseStore);
 
 vi.mock("launchdarkly-react-client-sdk");
 const mockFlags = vi.mocked(useFlags);
-mockFlags.mockReturnValue({
-  adminCommentsEnabled: true,
-});
 
 vi.mock("utils/api/requestMethods/report");
 const mockReleaseReport = vi.mocked(releaseReport);
@@ -88,9 +84,7 @@ describe("ReportCommentModal component", () => {
     vi.clearAllMocks();
     mockedUseStore.mockReturnValue(mockAdminUserStore);
     // showAddCommentsUi is off by default, so the comment UI is hidden
-    mockFlags.mockReturnValue({
-      adminCommentsEnabled: true,
-    });
+    mockFlags.mockReturnValue({});
   });
   describe("unsubmitted report", () => {
     beforeEach(async () => {
@@ -99,9 +93,6 @@ describe("ReportCommentModal component", () => {
     test("shows the contents", () => {
       expect(
         screen.getByRole("heading", { name: "Update report status" })
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("dialog", { name: "Update report status" })
       ).toBeInTheDocument();
       expect(
         screen.getByText(
@@ -153,14 +144,26 @@ describe("ReportCommentModal component", () => {
       const statusDropdown = screen.getAllByLabelText("Status")[1];
       expect(statusDropdown).toBeDisabled();
       expect(
+        screen.getByText(
+          "You can only update the status of a submitted report."
+        )
+      ).toBeInTheDocument();
+      expect(
         screen.getByRole("button", { name: "Update Status" })
       ).toBeDisabled();
     });
   });
   describe("submitted report", () => {
     beforeEach(async () => {
-      mockedUseStore.mockReturnValue(mockAdminUserStore);
       await renderReportCommentModalComponent(mockSubmittedReport);
+    });
+
+    test("does not show the submitted-only hint", () => {
+      expect(
+        screen.queryByText(
+          "You can only update the status of a submitted report."
+        )
+      ).not.toBeInTheDocument();
     });
 
     test("Admin must select a new status to submit", async () => {
@@ -171,13 +174,8 @@ describe("ReportCommentModal component", () => {
       expect(mockReleaseReport).not.toHaveBeenCalled();
       expect(mockAcceptReport).not.toHaveBeenCalled();
       expect(mockCreateComment).not.toHaveBeenCalled();
-    });
 
-    test("Status error clears after selecting a new status", async () => {
-      await userEvent.click(
-        screen.getByRole("button", { name: "Update Status" })
-      );
-      expect(screen.getByText("A new status is required.")).toBeVisible();
+      // The error clears once a new status is selected
       await userEvent.click(screen.getAllByLabelText("Status")[1]);
       await userEvent.click(screen.getByRole("option", { name: "Accepted" }));
       expect(
@@ -229,54 +227,18 @@ describe("ReportCommentModal component", () => {
     });
   });
 
-  describe("test permissions", () => {
-    beforeEach(() => {
-      vi.clearAllMocks();
-    });
-
-    test("admin user can submit when flag true", async () => {
-      mockFlags.mockReturnValue({
-        adminCommentsEnabled: true,
-      });
-      mockedUseStore.mockReturnValue(mockAdminUserStore);
-      await renderReportCommentModalComponent(mockSubmittedReport);
-      expect(
-        screen.getByRole("button", { name: "Update Status" })
-      ).toBeEnabled();
-    });
-
-    test("admin user cannot submit when flag false", async () => {
-      mockFlags.mockReturnValue({
-        adminCommentsEnabled: false,
-      });
-      mockedUseStore.mockReturnValue(mockAdminUserStore);
-      await renderReportCommentModalComponent(mockSubmittedReport);
-      expect(
-        screen.getByRole("button", { name: "Update Status" })
-      ).toBeDisabled();
-    });
-
-    test("other users can never submit", async () => {
-      mockFlags.mockReturnValue({
-        adminCommentsEnabled: true,
-      });
-      mockedUseStore.mockReturnValue(mockHelpDeskUserStore);
-      await renderReportCommentModalComponent(mockSubmittedReport);
-      expect(
-        screen.getByRole("button", { name: "Update Status" })
-      ).toBeDisabled();
-      expect(
-        screen.queryByRole("textbox", { name: /Comment/i })
-      ).not.toBeInTheDocument();
-    });
+  test("non-admin users cannot update status", async () => {
+    mockedUseStore.mockReturnValue(mockHelpDeskUserStore);
+    await renderReportCommentModalComponent(mockSubmittedReport);
+    expect(screen.queryAllByLabelText("Status")).toHaveLength(0);
+    expect(
+      screen.getByRole("button", { name: "Update Status" })
+    ).toBeDisabled();
   });
 
   describe("with showAddCommentsUI flag on", () => {
     beforeEach(() => {
-      mockFlags.mockReturnValue({
-        adminCommentsEnabled: true,
-        showAddCommentsUi: true,
-      });
+      mockFlags.mockReturnValue({ showAddCommentsUi: true });
     });
 
     test("shows the comment UI with an optional status", async () => {
@@ -450,20 +412,6 @@ describe("ReportCommentModal component", () => {
       expect(screen.getByRole("textbox", { name: "Comment" })).toBeEnabled();
       await userEvent.click(screen.getByText("Add comment"));
       expect(screen.getByText("A comment is required.")).toBeVisible();
-    });
-
-    test("admin user cannot edit comment when adminCommentsEnabled is false", async () => {
-      mockFlags.mockReturnValue({
-        adminCommentsEnabled: false,
-        showAddCommentsUi: true,
-      });
-      await renderReportCommentModalComponent();
-      expect(
-        screen.getByRole("textbox", { name: "Comment(optional)" })
-      ).toBeDisabled();
-      expect(
-        screen.getByRole("button", { name: "Add comment" })
-      ).toBeDisabled();
     });
 
     test("other users can never edit comment", async () => {

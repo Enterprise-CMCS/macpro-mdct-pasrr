@@ -35,24 +35,15 @@ export const ReportCommentModal = ({
 }: Props) => {
   const { name, status, state, id } = selectedReport;
   const { userIsAdmin, userIsEndUser } = useStore().user ?? {};
-  const flags = useFlags();
 
   /*
-   * The comment UI ("Add comment to report" heading, "External or Internal
-   * Comment" and "Comment" fields, "Add comment" button, and previous
-   * comments) is hidden unless the showAddCommentsUI LaunchDarkly flag is on,
-   * so this modal is only used to update a report's status. Previous comments
-   * are only fetched when the flag is on. The comment logic in this component
-   * and the backend comment support are intentionally kept so the comment UI
-   * can be brought back in the future by turning the flag on.
-   * While hidden, the modal is titled "Update report status", a new Status
-   * must be selected (no requirement tag is shown), the footer button submits
-   * the status change, and status changes are still saved as external (shared
-   * with states) comments with no text so they show in the comment history.
-   * The LaunchDarkly SDK camelCases flag keys, so "showAddCommentsUI" is read
-   * as showAddCommentsUi.
+   * The comment UI is hidden unless the showAddCommentsUI LaunchDarkly flag is
+   * on, so this modal only updates a report's status. The comment logic here and
+   * the backend comment support are kept in case we need to bring it back.
+   * The SDK camelCases flag keys, so "showAddCommentsUI" is read as
+   * showAddCommentsUi.
    */
-  const showCommentUI = !!flags?.showAddCommentsUi;
+  const showCommentUI = !!useFlags()?.showAddCommentsUi;
 
   const initialValues: {
     comment: string;
@@ -61,7 +52,7 @@ export const ReportCommentModal = ({
   } = {
     comment: "",
     status: status,
-    commentType: userIsAdmin && showCommentUI ? "" : "external",
+    commentType: userIsAdmin ? "" : "external",
   };
 
   const noErrorState = {
@@ -78,15 +69,11 @@ export const ReportCommentModal = ({
   const [submitting, setSubmitting] = useState(false);
   const [pastComments, setPastComments] = useState<Comment[]>([]);
 
-  const adminCommentsEnabled = flags?.adminCommentsEnabled;
-  const userCanAddComment =
-    userIsEndUser || (userIsAdmin && adminCommentsEnabled);
-  const commentsDisabled = !userCanAddComment;
-
+  const commentsDisabled = !userIsEndUser && !userIsAdmin;
   const commentsOptional = userIsAdmin;
   const statusDisabled = status !== ReportStatus.SUBMITTED || !userIsAdmin;
   // Status is the only input while the comment UI is hidden, so require it
-  const statusRequired = !showCommentUI && !!userIsAdmin;
+  const statusRequired = !showCommentUI;
 
   const fetchComments = async () => {
     setCommentsLoading(true);
@@ -96,18 +83,17 @@ export const ReportCommentModal = ({
       setPastComments(comments);
     } catch (error) {
       console.error("Error fetching comments:", error);
-      setErrorMessages({
-        ...errorMessages,
+      setErrorMessages((prev) => ({
+        ...prev,
         overall:
           "There was an error fetching comments for this report. Please try again.",
-      });
+      }));
     } finally {
       setCommentsLoading(false);
     }
   };
 
   useEffect(() => {
-    // Previous comments are only fetched when the comment UI is shown
     if (showCommentUI) fetchComments();
     const statuses = new Set([...AdminReportStatusOptions, status]);
     const statusOptions = [];
@@ -145,9 +131,9 @@ export const ReportCommentModal = ({
         return;
       }
 
-      if (displayValue.commentType === "" && userIsAdmin) {
+      if (showCommentUI && userIsAdmin && displayValue.commentType === "") {
         setErrorMessages({
-          ...errorMessages,
+          ...noErrorState,
           commentType: "Please select a comment type.",
         });
         return;
@@ -165,7 +151,7 @@ export const ReportCommentModal = ({
       const commentsEmpty = displayValue.comment.trim() === "";
       if (commentsEmpty && !commentsOptional) {
         setErrorMessages({
-          ...errorMessages,
+          ...noErrorState,
           comment: "A comment is required.",
         });
         return;
@@ -174,7 +160,7 @@ export const ReportCommentModal = ({
       // Comments are optional for admins
       if ((!didStatusChange || !commentsOptional) && commentsEmpty) {
         setErrorMessages({
-          ...errorMessages,
+          ...noErrorState,
           overall: "Must change Status or provide a Comment to submit.",
         });
         return;
@@ -206,7 +192,7 @@ export const ReportCommentModal = ({
     } catch (error) {
       console.error("Error creating comment:", error);
       setErrorMessages({
-        ...errorMessages,
+        ...noErrorState,
         overall:
           "There was an error submitting your comment. Please try again.",
       });
@@ -215,16 +201,33 @@ export const ReportCommentModal = ({
     }
   };
 
-  const adminSubheading = showCommentUI
-    ? "Below CMS Project Officers can add comments or adjust the report status."
-    : "Below CMS Project Officers can update the report status.";
-  const userSpecificSubheading = userIsAdmin
-    ? adminSubheading
-    : "Enter a comment below to comment on the report. A notification will be sent to your CMS Project Officer.";
-
   // Close without reloading reports. Wrapped so the close buttons' click event
   // isn't passed through as onClose's shouldReload argument.
   const closeModal = () => modalDisclosure.onClose();
+
+  const modalProps = showCommentUI
+    ? {
+        onConfirmHandler: closeModal,
+        content: {
+          heading: "Add comment to report",
+          subheading: userIsAdmin
+            ? "Below CMS Project Officers can add comments or adjust the report status."
+            : "Enter a comment below to comment on the report. A notification will be sent to your CMS Project Officer.",
+          actionButtonText: "Close",
+        },
+      }
+    : {
+        onConfirmHandler: onSubmit,
+        submitting,
+        disableConfirm: statusDisabled,
+        content: {
+          heading: "Update report status",
+          subheading:
+            "Below CMS Project Officers can update the report status.",
+          actionButtonText: "Update Status",
+          closeButtonText: "Cancel",
+        },
+      };
 
   return (
     <Modal
@@ -232,17 +235,7 @@ export const ReportCommentModal = ({
         isOpen: modalDisclosure.isOpen,
         onClose: closeModal,
       }}
-      onConfirmHandler={showCommentUI ? closeModal : onSubmit}
-      submitting={!showCommentUI && submitting}
-      disableConfirm={!showCommentUI && (commentsDisabled || statusDisabled)}
-      content={{
-        heading: showCommentUI
-          ? "Add comment to report"
-          : "Update report status",
-        subheading: userSpecificSubheading,
-        actionButtonText: showCommentUI ? "Close" : "Update Status",
-        closeButtonText: showCommentUI ? undefined : "Cancel",
-      }}
+      {...modalProps}
     >
       <Flex direction="column" gap="spacer4" marginBottom="spacer4">
         <Text fontSize="body_lg" fontWeight="body_lg">
@@ -255,25 +248,31 @@ export const ReportCommentModal = ({
         )}
 
         {userIsAdmin && (
+          <Dropdown
+            label={
+              <>
+                Status
+                {!statusRequired && (
+                  <span className="optionalText"> (optional)</span>
+                )}
+              </>
+            }
+            hint={
+              statusDisabled
+                ? "You can only update the status of a submitted report."
+                : undefined
+            }
+            name="status"
+            onChange={onChange}
+            options={statusOptions}
+            value={displayValue.status}
+            disabled={statusDisabled}
+            errorMessage={errorMessages.status}
+          />
+        )}
+        {showCommentUI && (
           <Fragment>
-            <Dropdown
-              label={
-                <>
-                  Status
-                  {!statusRequired && (
-                    <span className="optionalText"> (optional)</span>
-                  )}
-                </>
-              }
-              name="status"
-              onChange={onChange}
-              options={statusOptions}
-              value={displayValue.status}
-              disabled={statusDisabled}
-              errorMessage={errorMessages.status}
-            />
-            {/* Hidden unless the showAddCommentsUI flag is on; see showCommentUI */}
-            {showCommentUI && (
+            {userIsAdmin && (
               <ChoiceList
                 label="External or Internal Comment"
                 hint="Choose whether this comment is hidden from the state or shared."
@@ -290,30 +289,26 @@ export const ReportCommentModal = ({
                 ]}
               />
             )}
+            <TextField
+              name={"comment"}
+              label={
+                <>
+                  Comment
+                  {commentsOptional && (
+                    <span className="optionalText"> (optional)</span>
+                  )}
+                </>
+              }
+              onChange={onChange}
+              value={displayValue.comment}
+              disabled={commentsDisabled}
+              multiline
+              rows={3}
+              errorMessage={errorMessages.comment}
+            />
           </Fragment>
         )}
-        {/* Hidden unless the showAddCommentsUI flag is on; see showCommentUI */}
-        {showCommentUI && (
-          <TextField
-            name={"comment"}
-            label={
-              <>
-                Comment
-                {commentsOptional && (
-                  <span className="optionalText"> (optional)</span>
-                )}
-              </>
-            }
-            onChange={onChange}
-            value={displayValue.comment}
-            disabled={commentsDisabled}
-            multiline
-            rows={3}
-            errorMessage={errorMessages.comment}
-          />
-        )}
       </Flex>
-      {/* Hidden unless the showAddCommentsUI flag is on; see showCommentUI */}
       {showCommentUI && (
         <Fragment>
           <Button

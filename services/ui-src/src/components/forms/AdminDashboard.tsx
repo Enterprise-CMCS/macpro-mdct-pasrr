@@ -64,10 +64,9 @@ export const AdminDashboard = () => {
     type: SORT_TYPE;
   }>({ sort: "", type: SORT_TYPE.DEFAULT });
 
-  const [commentModalOpen, setCommentModalOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState<Report>();
   const [reportingYearFilter, setReportingYearFilter] = useState(ALL_YEARS);
-  const { email: userEmail, userRole } = useStore().user ?? {};
+  const { email: userEmail, userRole, userIsAdmin } = useStore().user ?? {};
   const flags = useFlags();
   const userCanStartReport =
     [UserRoles.ADMIN, UserRoles.PROJECT_OFFICER].includes(
@@ -165,14 +164,8 @@ export const AdminDashboard = () => {
     setStatesHandler(remainingTags);
   };
 
-  const openCommentsModal = (report: Report) => {
-    setSelectedReport(report);
-    setCommentModalOpen(true);
-  };
-
   const closeCommentsModal = (shouldReload?: boolean) => {
     setSelectedReport(undefined);
-    setCommentModalOpen(false);
     if (shouldReload) reloadReports(ReportType.PASRR);
   };
 
@@ -186,13 +179,15 @@ export const AdminDashboard = () => {
           >
             View Report
           </Button>
-          <Button
-            variant="link"
-            fontWeight="bold"
-            onClick={() => openCommentsModal(report)}
-          >
-            Update Status
-          </Button>
+          {userIsAdmin && (
+            <Button
+              variant="link"
+              fontWeight="bold"
+              onClick={() => setSelectedReport(report)}
+            >
+              Update Status
+            </Button>
+          )}
         </HStack>
       );
 
@@ -385,7 +380,7 @@ export const AdminDashboard = () => {
       {selectedReport && (
         <ReportCommentModal
           modalDisclosure={{
-            isOpen: commentModalOpen,
+            isOpen: true,
             onClose: closeCommentsModal,
           }}
           selectedReport={selectedReport}
