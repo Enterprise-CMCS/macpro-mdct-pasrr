@@ -12,11 +12,23 @@ import { AdminCreateReportModal, PageTemplate } from "components";
 import { useStore } from "utils";
 import { UserRoles } from "@pasrr/shared";
 
-type AdminTool = {
+interface AdminToolBase {
   text: string;
   description: string;
   roles?: UserRoles[];
-} & ({ type: "link"; to: string } | { type: "button"; onClick: () => void });
+}
+
+interface AdminLinkTool extends AdminToolBase {
+  type: "link";
+  to: string;
+}
+
+interface AdminButtonTool extends AdminToolBase {
+  type: "button";
+  onClick: () => void;
+}
+
+type AdminTool = AdminLinkTool | AdminButtonTool;
 
 export const AdminToolsPage = () => {
   const { userRole } = useStore().user ?? {};
@@ -71,12 +83,7 @@ export const AdminToolsPage = () => {
           </ListItem>
         ))}
       </List>
-      <AdminCreateReportModal
-        modalDisclosure={{
-          isOpen: createReportModal.isOpen,
-          onClose: createReportModal.onClose,
-        }}
-      />
+      <AdminCreateReportModal modalDisclosure={createReportModal} />
     </PageTemplate>
   );
 };

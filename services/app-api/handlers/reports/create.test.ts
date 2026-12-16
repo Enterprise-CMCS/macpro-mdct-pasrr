@@ -80,6 +80,7 @@ describe("Test create report handler", () => {
     (queryReportsForState as Mock).mockReturnValueOnce([
       {
         id: "mock-report-id",
+        reportingYear: 2026,
         subType: PasrrSubType.ANNUAL,
         subTypeKey: "A1",
         status: ReportStatus.IN_PROGRESS,
@@ -97,10 +98,27 @@ describe("Test create report handler", () => {
     );
   });
 
+  test("Test reports from other reporting years do not block creation", async () => {
+    (queryReportsForState as Mock).mockReturnValueOnce([
+      {
+        id: "other-year-report-id",
+        reportingYear: 2025,
+        subType: PasrrSubType.ANNUAL,
+        subTypeKey: "A1",
+        status: ReportStatus.IN_PROGRESS,
+      },
+    ]);
+
+    const res = await createReport(testEvent);
+
+    expect(res.statusCode).toBe(StatusCodes.Ok);
+  });
+
   test("Test cannot create report after Final report", async () => {
     (queryReportsForState as Mock).mockReturnValueOnce([
       {
         id: "mock-report-id",
+        reportingYear: 2026,
         subType: PasrrSubType.FINAL,
         subTypeKey: "A1",
         status: ReportStatus.SUBMITTED,
@@ -125,6 +143,7 @@ describe("Test create report handler", () => {
     (queryReportsForState as Mock).mockReturnValueOnce([
       {
         id: "mock-report-id",
+        reportingYear: 2026,
         subType: PasrrSubType.ANNUAL,
         subTypeKey: "A1",
         status: ReportStatus.SUBMITTED,
@@ -147,6 +166,7 @@ describe("Test create report handler", () => {
     (queryReportsForState as Mock).mockReturnValueOnce([
       {
         id: "mock-report-id",
+        reportingYear: 2026,
         subType: PasrrSubType.ANNUAL,
         subTypeKey: "A1",
         status: ReportStatus.SUBMITTED,

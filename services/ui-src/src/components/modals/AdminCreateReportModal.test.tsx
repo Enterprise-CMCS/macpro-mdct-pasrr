@@ -1,29 +1,26 @@
-import { MockedFunction } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AdminCreateReportModal } from "components";
 import {
-  mockStateUserStore,
+  mockAdminUserStore,
   RouterWrappedComponent,
 } from "utils/testing/setupTest";
-import { useStore } from "utils";
+import { createReport, getReportByType, useStore } from "utils";
+import { mockReport } from "utils/testing/mockForm";
 import { testA11yAct } from "utils/testing/commonTests";
 
 const mockCloseHandler = vi.fn();
-const mockCreateReport = vi.fn();
-const mockGetReportByType = vi.fn();
 
 vi.mock("utils/state/useStore");
-const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
+const mockedUseStore = vi.mocked(useStore);
 mockedUseStore.mockReturnValue({
-  ...mockStateUserStore,
+  ...mockAdminUserStore,
   devDate: "2026-10-15",
 });
 
-vi.mock("utils/api/requestMethods/report", () => ({
-  createReport: (...args: unknown[]) => mockCreateReport(...args),
-  getReportByType: () => mockGetReportByType(),
-}));
+vi.mock("utils/api/requestMethods/report");
+const mockCreateReport = vi.mocked(createReport);
+const mockGetReportByType = vi.mocked(getReportByType);
 
 const addModalComponent = (
   <RouterWrappedComponent>
@@ -146,8 +143,8 @@ describe("Test existing reports filtering", () => {
 
   test("States with a report for the selected year are not offered", async () => {
     mockGetReportByType.mockResolvedValue([
-      { state: "AL", reportingYear: 2025 },
-      { state: "AK", reportingYear: 2024 },
+      { ...mockReport, state: "AL", reportingYear: 2025 },
+      { ...mockReport, state: "AK", reportingYear: 2024 },
     ]);
     await act(async () => {
       await render(addModalComponent);
@@ -173,14 +170,14 @@ describe("Test dev tools date", () => {
   afterEach(() => {
     vi.clearAllMocks();
     mockedUseStore.mockReturnValue({
-      ...mockStateUserStore,
+      ...mockAdminUserStore,
       devDate: "2026-10-15",
     });
   });
 
   test("Years start from the dev date when it is an epoch-ms string", async () => {
     mockedUseStore.mockReturnValue({
-      ...mockStateUserStore,
+      ...mockAdminUserStore,
       devDate: "1822276800000", // 9/30/2027, as set by dev tools
     });
     mockGetReportByType.mockResolvedValue([]);
@@ -206,7 +203,7 @@ describe("Test submit", () => {
   });
 
   test("Simulate submitting modal", async () => {
-    mockCreateReport.mockResolvedValue({});
+    mockCreateReport.mockResolvedValue(mockReport);
     await userEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(mockCloseHandler).toHaveBeenCalledTimes(1));

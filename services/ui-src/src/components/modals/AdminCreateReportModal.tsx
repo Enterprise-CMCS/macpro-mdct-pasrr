@@ -29,10 +29,10 @@ export const AdminCreateReportModal = ({ modalDisclosure }: Props) => {
     parsedDevDate ? new Date(parsedDevDate) : new Date()
   ).getFullYear();
 
-  const years = Array.from(
-    { length: YEARS_BACK + 1 },
-    (_, i) => currentYear - i
-  );
+  const yearOptions = Array.from({ length: YEARS_BACK + 1 }, (_, i) => {
+    const year = String(currentYear - i);
+    return { label: year, value: year };
+  });
 
   const loadReports = async () => {
     try {
@@ -110,13 +110,7 @@ export const AdminCreateReportModal = ({ modalDisclosure }: Props) => {
             setSelectedYear(e.target.value);
             setSelectedState("");
           }}
-          options={[
-            dropdownEmptyOption,
-            ...years.map((year) => ({
-              label: String(year),
-              value: String(year),
-            })),
-          ]}
+          options={[dropdownEmptyOption, ...yearOptions]}
         />
         <Dropdown
           name="state"

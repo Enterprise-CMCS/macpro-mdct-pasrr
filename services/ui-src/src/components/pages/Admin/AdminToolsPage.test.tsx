@@ -1,4 +1,3 @@
-import { MockedFunction } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AdminToolsPage } from "components";
@@ -15,7 +14,7 @@ vi.mock("utils/api/requestMethods/report", () => ({
   getReportByType: vi.fn().mockResolvedValue([]),
   createReport: vi.fn(),
 }));
-const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
+const mockedUseStore = vi.mocked(useStore);
 
 const adminToolsComponent = (
   <RouterWrappedComponent>
