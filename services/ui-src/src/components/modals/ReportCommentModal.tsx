@@ -214,7 +214,7 @@ export const ReportCommentModal = ({
         content: {
           heading: "Update report status",
           subheading:
-            "Below CMS Project Officers can update the report status.",
+            'CMS Business Owner Representatives, Approvers, and Project Officers can update the status of a report after the state submits it. Select "Accepted" to accept the report or "Unlock" to send it back to the state for edits.',
           actionButtonText: "Update Status",
           closeButtonText: "Cancel",
         },

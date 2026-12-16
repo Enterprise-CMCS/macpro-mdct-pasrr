@@ -96,7 +96,7 @@ describe("ReportCommentModal component", () => {
       ).toBeInTheDocument();
       expect(
         screen.getByText(
-          "Below CMS Project Officers can update the report status."
+          'CMS Business Owner Representatives, Approvers, and Project Officers can update the status of a report after the state submits it. Select "Accepted" to accept the report or "Unlock" to send it back to the state for edits.'
         )
       ).toBeInTheDocument();
       expect(screen.getAllByLabelText("Status")[1]).toBeInTheDocument();
