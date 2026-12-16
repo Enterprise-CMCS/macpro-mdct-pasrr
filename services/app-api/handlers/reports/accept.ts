@@ -23,7 +23,7 @@ export const acceptReport = handler(parseReportParameters, async (request) => {
     return ok(report);
   }
 
-  report.status = ReportStatus.ACCEPTED;
+  report.status = ReportStatus.COMPLETED;
 
   // save the report that's being submitted (with the new information on top of it)
   await putReport(report);

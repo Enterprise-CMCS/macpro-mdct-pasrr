@@ -25,7 +25,7 @@ import { Modal } from "./Modal";
 
 const AdminReportStatusOptions = [
   ReportStatus.SUBMITTED,
-  ReportStatus.ACCEPTED,
+  ReportStatus.COMPLETED,
   "Unlock",
 ];
 
@@ -164,7 +164,7 @@ export const ReportCommentModal = ({
       if (!statusDisabled && didStatusChange) {
         if (displayValue.status === "Unlock") {
           await releaseReport(selectedReport);
-        } else if (displayValue.status === ReportStatus.ACCEPTED) {
+        } else if (displayValue.status === ReportStatus.COMPLETED) {
           await acceptReport(selectedReport);
         }
       }
@@ -214,7 +214,7 @@ export const ReportCommentModal = ({
         content: {
           heading: "Update report status",
           subheading:
-            'CMS Business Owner Representatives, Approvers, and Project Officers can update the status of a report after the state submits it. Select "Accepted" to accept the report or "Unlock" to send it back to the state for edits.',
+            'CMS Business Owner Representatives, Approvers, and Project Officers can update the status of a report after the state submits it. Select "Completed" when you finish your review or "Unlock" to send it back to the state for edits.',
           actionButtonText: "Update Status",
           closeButtonText: "Cancel",
         },

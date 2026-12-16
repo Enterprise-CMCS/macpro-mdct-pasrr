@@ -42,12 +42,12 @@ export enum ReportStatus {
   NOT_STARTED = "Not started",
   IN_PROGRESS = "In progress",
   SUBMITTED = "Submitted",
-  ACCEPTED = "Accepted",
+  COMPLETED = "Completed",
 }
 
 export const CompletedReportStatuses = [
   ReportStatus.SUBMITTED,
-  ReportStatus.ACCEPTED,
+  ReportStatus.COMPLETED,
 ];
 
 export const isCompleteStatus = (status: ReportStatus | undefined) => {

@@ -39,7 +39,7 @@ export const updateReport = handler(parseReportParameters, async (request) => {
     reportType !== reportRequest.type ||
     state !== reportRequest.state ||
     id !== reportRequest.id ||
-    reportRequest.status === ReportStatus.ACCEPTED
+    reportRequest.status === ReportStatus.COMPLETED
   ) {
     return badRequest("Invalid request");
   }

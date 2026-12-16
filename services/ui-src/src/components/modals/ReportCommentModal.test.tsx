@@ -96,7 +96,7 @@ describe("ReportCommentModal component", () => {
       ).toBeInTheDocument();
       expect(
         screen.getByText(
-          'CMS Business Owner Representatives, Approvers, and Project Officers can update the status of a report after the state submits it. Select "Accepted" to accept the report or "Unlock" to send it back to the state for edits.'
+          'CMS Business Owner Representatives, Approvers, and Project Officers can update the status of a report after the state submits it. Select "Completed" when you finish your review or "Unlock" to send it back to the state for edits.'
         )
       ).toBeInTheDocument();
       expect(screen.getAllByLabelText("Status")[1]).toBeInTheDocument();
@@ -177,7 +177,7 @@ describe("ReportCommentModal component", () => {
 
       // The error clears once a new status is selected
       await userEvent.click(screen.getAllByLabelText("Status")[1]);
-      await userEvent.click(screen.getByRole("option", { name: "Accepted" }));
+      await userEvent.click(screen.getByRole("option", { name: "Completed" }));
       expect(
         screen.queryByText("A new status is required.")
       ).not.toBeInTheDocument();
@@ -185,7 +185,7 @@ describe("ReportCommentModal component", () => {
 
     test.each([
       { option: "Unlock", statusCall: mockReleaseReport },
-      { option: ReportStatus.ACCEPTED, statusCall: mockAcceptReport },
+      { option: ReportStatus.COMPLETED, statusCall: mockAcceptReport },
     ])(
       "Admin can change a submitted report to $option",
       async ({ option, statusCall }) => {
@@ -272,7 +272,7 @@ describe("ReportCommentModal component", () => {
           authorEmail: "mockEmail",
           isInternal: false,
           comment: "",
-          statusChange: ReportStatus.ACCEPTED,
+          statusChange: ReportStatus.COMPLETED,
         },
         {
           contextId: "mockContextId",
@@ -306,7 +306,7 @@ describe("ReportCommentModal component", () => {
       expect(commentBoxes[1]).toHaveValue("Second comment from cms user");
       expect(commentBoxes[2]).toHaveValue("First comment from cms user");
       expect(
-        screen.getByText("Status changed to: Accepted")
+        screen.getByText("Status changed to: Completed")
       ).toBeInTheDocument();
     });
 
@@ -383,10 +383,10 @@ describe("ReportCommentModal component", () => {
       expect(mockCreateComment).not.toHaveBeenCalled();
     });
 
-    test("admin user can accept a submitted report", async () => {
+    test("admin user can complete a submitted report", async () => {
       await renderReportCommentModalComponent(mockSubmittedReport);
       await userEvent.click(screen.getAllByLabelText("Status (optional)")[1]);
-      await userEvent.click(screen.getByRole("option", { name: "Accepted" }));
+      await userEvent.click(screen.getByRole("option", { name: "Completed" }));
       await userEvent.click(screen.getByText("External (Shared with States)"));
       await userEvent.click(screen.getByText("Add comment"));
       expect(mockAcceptReport).toHaveBeenCalled();
@@ -397,7 +397,7 @@ describe("ReportCommentModal component", () => {
           comment: "",
           type: "report",
           isInternal: false,
-          statusChange: ReportStatus.ACCEPTED,
+          statusChange: ReportStatus.COMPLETED,
         }
       );
     });
