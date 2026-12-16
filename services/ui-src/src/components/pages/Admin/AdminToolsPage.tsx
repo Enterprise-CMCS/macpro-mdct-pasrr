@@ -1,6 +1,5 @@
 import { Link as RouterLink } from "react-router";
 import {
-  Button,
   Heading,
   Link,
   List,
@@ -74,9 +73,14 @@ export const AdminToolsPage = () => {
                   {tool.text}
                 </Link>
               ) : (
-                <Button variant="link" onClick={tool.onClick}>
+                <Link
+                  as="button"
+                  type="button"
+                  sx={sx.buttonLink}
+                  onClick={tool.onClick}
+                >
                   {tool.text}
-                </Button>
+                </Link>
               )}
             </Text>
             <Text>{tool.description}</Text>
@@ -101,5 +105,10 @@ const sx = {
   toolLink: {
     fontWeight: "bold",
     marginBottom: "spacer1",
+  },
+  buttonLink: {
+    "&:focus, &:focus:visited": {
+      color: "base",
+    },
   },
 };
