@@ -325,10 +325,10 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       additionalPolicies: [sesPolicy],
       ...commonProps,
     }),
-    new Lambda(scope, "acceptReport", {
-      entry: "services/app-api/handlers/reports/accept.ts",
-      handler: "acceptReport",
-      path: "reports/accept/{reportType}/{state}/{id}",
+    new Lambda(scope, "completeReport", {
+      entry: "services/app-api/handlers/reports/complete.ts",
+      handler: "completeReport",
+      path: "reports/complete/{reportType}/{state}/{id}",
       method: "PUT",
       additionalPolicies: [sesPolicy],
       ...commonProps,

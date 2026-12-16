@@ -13,7 +13,7 @@ import {
   Comment,
   LiteReport,
 } from "@pasrr/shared";
-import { acceptReport, releaseReport, useStore } from "utils";
+import { completeReport, releaseReport, useStore } from "utils";
 import { getStatus } from "utils/other/status";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import {
@@ -165,7 +165,7 @@ export const ReportCommentModal = ({
         if (displayValue.status === "Unlock") {
           await releaseReport(selectedReport);
         } else if (displayValue.status === ReportStatus.COMPLETED) {
-          await acceptReport(selectedReport);
+          await completeReport(selectedReport);
         }
       }
 
