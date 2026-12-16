@@ -172,7 +172,7 @@ export const AdminDashboard = () => {
   const buildRows = (reports: Report[]) => {
     return reports.map((report) => {
       const columnAction = (
-        <HStack>
+        <HStack justify="center">
           <Button
             variant="outline"
             onClick={() => navigate(reportBasePath(report))}
