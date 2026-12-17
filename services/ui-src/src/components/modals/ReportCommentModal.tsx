@@ -42,7 +42,7 @@ export const ReportCommentModal = ({
    * the backend comment support are kept in case we need to bring it back.
 
    */
-  const showCommentUI = !!useFlags()?.showAddCommentsUi;
+  const showAddCommentsUi = !!useFlags()?.showAddCommentsUi;
 
   const initialValues: {
     comment: string;
@@ -71,7 +71,7 @@ export const ReportCommentModal = ({
   const commentsOptional = userIsAdmin;
   const statusDisabled = status !== ReportStatus.SUBMITTED || !userIsAdmin;
   // Status is the only input while the comment UI is hidden, so require it
-  const statusRequired = !showCommentUI;
+  const statusRequired = !showAddCommentsUi;
   const statusOptions = [...new Set([...AdminReportStatusOptions, status])].map(
     (value) => ({
       label: value === status ? getStatus(selectedReport) : value,
@@ -98,7 +98,7 @@ export const ReportCommentModal = ({
   };
 
   useEffect(() => {
-    if (showCommentUI) fetchComments();
+    if (showAddCommentsUi) fetchComments();
   }, []);
 
   const onChange = (
@@ -126,7 +126,7 @@ export const ReportCommentModal = ({
         return;
       }
 
-      if (showCommentUI && userIsAdmin && displayValue.commentType === "") {
+      if (showAddCommentsUi && userIsAdmin && displayValue.commentType === "") {
         setErrorMessages({
           ...noErrorState,
           commentType: "Please select a comment type.",
@@ -196,7 +196,7 @@ export const ReportCommentModal = ({
     }
   };
 
-  const modalProps = showCommentUI
+  const modalProps = showAddCommentsUi
     ? {
         onConfirmHandler: modalDisclosure.onClose,
         content: {
@@ -255,7 +255,7 @@ export const ReportCommentModal = ({
             errorMessage={errorMessages.status}
           />
         )}
-        {showCommentUI && (
+        {showAddCommentsUi && (
           <>
             {userIsAdmin && (
               <ChoiceList
@@ -294,7 +294,7 @@ export const ReportCommentModal = ({
           </>
         )}
       </Flex>
-      {showCommentUI && (
+      {showAddCommentsUi && (
         <>
           <Button
             onClick={onSubmit}
