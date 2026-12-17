@@ -902,5 +902,34 @@
         "Value": "AK"
       }
     ]
+  },
+  {
+    "username": "NY-stateuser@test.com",
+    "attributes": [
+      {
+        "Name": "email",
+        "Value": "NY-stateuser@test.com"
+      },
+      {
+        "Name": "given_name",
+        "Value": "New York"
+      },
+      {
+        "Name": "family_name",
+        "Value": "Test"
+      },
+      {
+        "Name": "email_verified",
+        "Value": "true"
+      },
+      {
+        "Name": "custom:cms_roles",
+        "Value": "mdctpasrr-state-user"
+      },
+      {
+        "Name": "custom:cms_state",
+        "Value": "NY"
+      }
+    ]
   }
 ]
