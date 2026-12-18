@@ -13,7 +13,11 @@ import { mockReport, mockReport2 } from "utils/testing/mockForm";
 import userEvent from "@testing-library/user-event";
 import { testA11yAct } from "utils/testing/commonTests";
 import { useStore } from "utils";
-import { mockAdminUserStore } from "utils/testing/setupTest";
+import {
+  mockAdminUserStore,
+  mockApproverUserStore,
+  mockHelpDeskUserStore,
+} from "utils/testing/setupTest";
 
 vi.mock("utils/state/useStore");
 const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
@@ -49,16 +53,20 @@ vi.mock("react-router", async (importOriginal) => ({
 
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
+const renderDashboard = async () => {
+  await act(async () => {
+    render(
+      <RouterWrappedComponent>
+        <AdminDashboard />
+      </RouterWrappedComponent>
+    );
+  });
+};
+
 describe("<AdminDashboard />", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    await act(async () => {
-      render(
-        <RouterWrappedComponent>
-          <AdminDashboard />
-        </RouterWrappedComponent>
-      );
-    });
+    await renderDashboard();
   });
   test("AdminDashboard renders", async () => {
     expect(
@@ -247,22 +255,55 @@ describe("<AdminDashboard />", () => {
     await waitFor(() => {
       expect(screen.getByText("plan id")).toBeVisible();
     });
-    const reportBtn = screen.getAllByRole("button", { name: "View Report" });
+    const reportBtn = screen.getAllByRole("button", {
+      name: /^View .+ report$/,
+    });
     await userEvent.click(reportBtn[0]);
     expect(mockUseNavigate).toHaveBeenCalled();
   });
 
-  test("Can open and close comment drawer", async () => {
+  test("Can open and close update status modal", async () => {
     const updateStatusButton = screen.getAllByRole("button", {
       name: "Update Status",
     })[0];
     await userEvent.click(updateStatusButton);
     expect(
-      screen.getByRole("heading", { name: /Add comment to/ })
+      screen.getByRole("dialog", { name: "Update report status" })
     ).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: "Close" })[0]);
     expect(
-      screen.queryByRole("heading", { name: /Add comment to/ })
+      screen.queryByRole("dialog", { name: "Update report status" })
+    ).not.toBeInTheDocument();
+  });
+});
+describe("Update Status link", () => {
+  const renderDashboardRows = async () => {
+    await renderDashboard();
+    // Wait for the rows so a missing link isn't just rows still loading
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("button", { name: /^View .+ report$/ })
+      ).toHaveLength(2)
+    );
+  };
+
+  afterEach(() => {
+    mockedUseStore.mockReturnValue(mockAdminUserStore);
+  });
+
+  test("is shown to admin roles like approvers", async () => {
+    mockedUseStore.mockReturnValue(mockApproverUserStore);
+    await renderDashboardRows();
+    expect(
+      screen.getAllByRole("button", { name: "Update Status" }).length
+    ).toBeGreaterThan(0);
+  });
+
+  test("is hidden from read-only users", async () => {
+    mockedUseStore.mockReturnValue(mockHelpDeskUserStore);
+    await renderDashboardRows();
+    expect(
+      screen.queryByRole("button", { name: "Update Status" })
     ).not.toBeInTheDocument();
   });
 });

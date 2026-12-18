@@ -47,14 +47,14 @@ export const HorizontalTable = (props: TableProps) => {
             <Td width="3rem">{report.submissionCount ?? 0}</Td>
           )}
           <Td>
-            <HStack>
+            <HStack justify="center">
               <Button
                 onClick={() => props.navigate(reportBasePath(report))}
                 variant="outline"
                 aria-label={`View ${report.name} report`}
               >
                 {isCompleteStatus(report.status)
-                  ? "View Report"
+                  ? "View"
                   : "Enter Active Report"}
               </Button>
             </HStack>
@@ -108,7 +108,7 @@ export const VerticalTable = (props: TableProps) => {
               fontSize="body_sm"
               aria-label={`View ${report.name} report`}
             >
-              View Report
+              View
             </Button>
           </HStack>
           <Divider></Divider>

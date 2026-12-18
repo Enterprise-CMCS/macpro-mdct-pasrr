@@ -1,5 +1,5 @@
 import {
-  acceptReport,
+  completeReport,
   createReport,
   deleteReport,
   deleteReportsForState,
@@ -71,8 +71,8 @@ describe("utils/report", () => {
     await releaseReport(report);
     expect(mockPut).toHaveBeenCalledTimes(1);
   });
-  test("releaseReport", async () => {
-    await acceptReport(report);
+  test("completeReport", async () => {
+    await completeReport(report);
     expect(mockPut).toHaveBeenCalledTimes(1);
   });
   test("deleteReport", async () => {
