@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { testA11yAct } from "utils/testing/commonTests";
 import { Comment, CommentType, ReportStatus } from "@pasrr/shared";
-import { acceptReport, releaseReport, useStore } from "utils";
+import { completeReport, releaseReport, useStore } from "utils";
 import {
   mockAdminUserStore,
   mockHelpDeskUserStore,
@@ -52,7 +52,7 @@ const mockFlags = vi.mocked(useFlags);
 
 vi.mock("utils/api/requestMethods/report");
 const mockReleaseReport = vi.mocked(releaseReport);
-const mockAcceptReport = vi.mocked(acceptReport);
+const mockCompleteReport = vi.mocked(completeReport);
 
 const mockCloseHandler = vi.fn();
 
@@ -172,7 +172,7 @@ describe("ReportCommentModal component", () => {
       );
       expect(screen.getByText("A new status is required.")).toBeVisible();
       expect(mockReleaseReport).not.toHaveBeenCalled();
-      expect(mockAcceptReport).not.toHaveBeenCalled();
+      expect(mockCompleteReport).not.toHaveBeenCalled();
       expect(mockCreateComment).not.toHaveBeenCalled();
 
       // The error clears once a new status is selected
@@ -185,7 +185,7 @@ describe("ReportCommentModal component", () => {
 
     test.each([
       { option: "Unlock", statusCall: mockReleaseReport },
-      { option: ReportStatus.COMPLETED, statusCall: mockAcceptReport },
+      { option: ReportStatus.COMPLETED, statusCall: mockCompleteReport },
     ])(
       "Admin can change a submitted report to $option",
       async ({ option, statusCall }) => {
@@ -383,7 +383,7 @@ describe("ReportCommentModal component", () => {
       await userEvent.click(screen.getByRole("option", { name: "Completed" }));
       await userEvent.click(screen.getByText("External (Shared with States)"));
       await userEvent.click(screen.getByText("Add comment"));
-      expect(mockAcceptReport).toHaveBeenCalled();
+      expect(mockCompleteReport).toHaveBeenCalled();
       expect(mockCreateComment).toHaveBeenCalledWith(
         mockSubmittedReport.id,
         mockSubmittedReport.state,
