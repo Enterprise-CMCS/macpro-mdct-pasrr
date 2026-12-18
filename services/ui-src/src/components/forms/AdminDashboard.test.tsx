@@ -280,8 +280,8 @@ describe("Update Status link", () => {
     // Wait for the rows so a missing link isn't just rows still loading
     await waitFor(() =>
       expect(
-        screen.getAllByRole("button", { name: "View Report" }).length
-      ).toBeGreaterThan(0)
+        screen.getAllByRole("button", { name: "View Report" })
+      ).toHaveLength(2)
     );
   };
 
