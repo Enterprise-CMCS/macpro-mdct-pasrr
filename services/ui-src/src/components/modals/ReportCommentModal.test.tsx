@@ -73,7 +73,7 @@ const ReportCommentModalComponent = (report = mockReport) => (
 
 const renderReportCommentModalComponent = async (report = mockReport) => {
   render(ReportCommentModalComponent(report));
-  await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
   // Comments are only fetched when the showAddCommentsUi flag is on
   await waitFor(() =>
     expect(screen.queryByText("Comments loading...")).not.toBeInTheDocument()
@@ -93,13 +93,13 @@ describe("ReportCommentModal component", () => {
     test("shows the contents", () => {
       expect(
         screen.getByRole("heading", { name: "Update report status" })
-      ).toBeInTheDocument();
+      ).toBeVisible();
       expect(
         screen.getByText(
           'CMS Business Owner Representatives, Approvers, and Project Officers can update the status of a report after the state submits it. Select "Completed" when you finish your review or "Unlock" to send it back to the state for edits.'
         )
-      ).toBeInTheDocument();
-      expect(screen.getAllByLabelText("Status")[1]).toBeInTheDocument();
+      ).toBeVisible();
+      expect(screen.getAllByLabelText("Status")[1]).toBeVisible();
     });
 
     test("does not show a requirement tag on the status dropdown", () => {
@@ -147,7 +147,7 @@ describe("ReportCommentModal component", () => {
         screen.getByText(
           "You can only update the status of a submitted report."
         )
-      ).toBeInTheDocument();
+      ).toBeVisible();
       expect(
         screen.getByRole("button", { name: "Update Status" })
       ).toBeDisabled();
@@ -241,18 +241,14 @@ describe("ReportCommentModal component", () => {
       await renderReportCommentModalComponent();
       expect(
         screen.getByRole("heading", { name: "Add comment to report" })
-      ).toBeInTheDocument();
+      ).toBeVisible();
       expect(
         screen.getByText(
           "Below CMS Project Officers can add comments or adjust the report status."
         )
-      ).toBeInTheDocument();
-      expect(
-        screen.getAllByLabelText("Status (optional)")[1]
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("External or Internal Comment")
-      ).toBeInTheDocument();
+      ).toBeVisible();
+      expect(screen.getAllByLabelText("Status (optional)")[1]).toBeVisible();
+      expect(screen.getByText("External or Internal Comment")).toBeVisible();
       expect(
         screen.getByRole("textbox", { name: "Comment(optional)" })
       ).toBeEnabled();
@@ -298,16 +294,14 @@ describe("ReportCommentModal component", () => {
         mockReport.id,
         mockReport.state
       );
-      expect(screen.getByText("Previous Comments")).toBeInTheDocument();
+      expect(screen.getByText("Previous Comments")).toBeVisible();
       const commentBoxes = screen.getAllByRole("textbox");
       // new comment box, then two existing comments (no box for an empty
       // comment with only a status change); most recent comment first
       expect(commentBoxes).toHaveLength(3);
       expect(commentBoxes[1]).toHaveValue("Second comment from cms user");
       expect(commentBoxes[2]).toHaveValue("First comment from cms user");
-      expect(
-        screen.getByText("Status changed to: Completed")
-      ).toBeInTheDocument();
+      expect(screen.getByText("Status changed to: Completed")).toBeVisible();
     });
 
     test("footer Close button closes the modal", async () => {

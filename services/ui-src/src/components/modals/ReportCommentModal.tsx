@@ -13,7 +13,7 @@ import {
   Comment,
   LiteReport,
 } from "@pasrr/shared";
-import { completeReport, releaseReport, useStore } from "utils";
+import { completeReport, optionalTag, releaseReport, useStore } from "utils";
 import { getStatus } from "utils/other/status";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import {
@@ -22,6 +22,11 @@ import {
 } from "utils/api/requestMethods/commentMethods";
 import { PreviousComments } from "./PreviousComments";
 import { Modal } from "./Modal";
+
+enum CommentVisibility {
+  EXTERNAL = "external",
+  INTERNAL = "internal",
+}
 
 const AdminReportStatusOptions = [
   ReportStatus.SUBMITTED,
@@ -40,18 +45,17 @@ export const ReportCommentModal = ({
    * The comment UI is hidden unless the showAddCommentsUI LaunchDarkly flag is
    * on, so this modal only updates a report's status. The comment logic here and
    * the backend comment support are kept in case we need to bring it back.
-
    */
-  const showAddCommentsUi = !!useFlags()?.showAddCommentsUi;
+  const showAddCommentsUi = Boolean(useFlags()?.showAddCommentsUi);
 
   const initialValues: {
     comment: string;
     status: string;
-    commentType: "external" | "internal" | "";
+    commentType: CommentVisibility | "";
   } = {
     comment: "",
     status: status,
-    commentType: userIsAdmin ? "" : "external",
+    commentType: userIsAdmin ? "" : CommentVisibility.EXTERNAL,
   };
 
   const noErrorState = {
@@ -172,7 +176,7 @@ export const ReportCommentModal = ({
       await createComment(id, state, {
         comment: displayValue.comment,
         type: CommentType.REPORT,
-        isInternal: displayValue.commentType === "internal",
+        isInternal: displayValue.commentType === CommentVisibility.INTERNAL,
         ...(didStatusChange && { statusChange: displayValue.status }),
       });
 
@@ -223,7 +227,7 @@ export const ReportCommentModal = ({
   return (
     <Modal modalDisclosure={modalDisclosure} {...modalProps}>
       <Flex direction="column" gap="spacer4" marginBottom="spacer4">
-        <Text fontSize="body_lg" fontWeight="body_lg">
+        <Text fontSize="body_lg">
           <b>Report:</b> {name}
         </Text>
         {errorMessages.overall && (
@@ -234,14 +238,11 @@ export const ReportCommentModal = ({
 
         {userIsAdmin && (
           <Dropdown
-            label={
-              <>
-                Status
-                {!statusRequired && (
-                  <span className="optionalText"> (optional)</span>
-                )}
-              </>
-            }
+            label={optionalTag({
+              label: "Status",
+              required: statusRequired,
+              skipOptionalTag: statusRequired,
+            })}
             hint={
               statusDisabled
                 ? "You can only update the status of a submitted report."
@@ -268,9 +269,12 @@ export const ReportCommentModal = ({
                 choices={[
                   {
                     label: "External (Shared with States)",
-                    value: "external",
+                    value: CommentVisibility.EXTERNAL,
                   },
-                  { label: "Internal (CMS Only)", value: "internal" },
+                  {
+                    label: "Internal (CMS Only)",
+                    value: CommentVisibility.INTERNAL,
+                  },
                 ]}
               />
             )}

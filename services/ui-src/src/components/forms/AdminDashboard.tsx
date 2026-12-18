@@ -176,8 +176,9 @@ export const AdminDashboard = () => {
           <Button
             variant="outline"
             onClick={() => navigate(reportBasePath(report))}
+            aria-label={`View ${report.name} report`}
           >
-            View Report
+            View
           </Button>
           {userIsAdmin && (
             <Button
