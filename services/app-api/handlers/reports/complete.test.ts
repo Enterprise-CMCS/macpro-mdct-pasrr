@@ -1,5 +1,5 @@
 import { Mock } from "vitest";
-import { acceptReport } from "./accept";
+import { completeReport } from "./complete";
 import { APIGatewayProxyEvent, User } from "../../types/types";
 import { canReleaseReport } from "../../utils/authorization";
 import { StatusCodes } from "../../libs/response-lib";
@@ -44,7 +44,7 @@ const testEvent: APIGatewayProxyEvent = {
   headers: { "cognito-identity-id": "test" },
 };
 
-describe("Test acceptReport handler", () => {
+describe("Test completeReport handler", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -54,18 +54,18 @@ describe("Test acceptReport handler", () => {
       ...proxyEvent,
       pathParameters: {},
     } as APIGatewayProxyEvent;
-    const res = await acceptReport(badTestEvent);
+    const res = await completeReport(badTestEvent);
     expect(res.statusCode).toBe(StatusCodes.BadRequest);
   });
 
   test("should return 403 if user is not authorized", async () => {
     (canReleaseReport as Mock).mockReturnValueOnce(false);
-    const response = await acceptReport(testEvent);
+    const response = await completeReport(testEvent);
     expect(response.statusCode).toBe(StatusCodes.Forbidden);
   });
 
   test("Test submitted report", async () => {
-    const res = await acceptReport(testEvent);
+    const res = await completeReport(testEvent);
 
     expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(sendEmail).toHaveBeenCalled();

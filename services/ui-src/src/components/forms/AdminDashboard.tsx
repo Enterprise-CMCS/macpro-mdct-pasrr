@@ -32,7 +32,7 @@ import {
 } from "utils";
 import { MultiSelect } from "./Multiselect";
 import closeTag from "assets/icons/close/icon_close_tag.svg";
-import { ReportCommentDrawer } from "components/drawers/ReportCommentDrawer";
+import { ReportCommentModal } from "components/modals/ReportCommentModal";
 import { getStatus } from "utils/other/status";
 import { getAssignedStatesByEmail } from "utils/api/requestMethods/notificationRecipients";
 import { useFlags } from "launchdarkly-react-client-sdk";
@@ -64,10 +64,9 @@ export const AdminDashboard = () => {
     type: SORT_TYPE;
   }>({ sort: "", type: SORT_TYPE.DEFAULT });
 
-  const [commentDrawerOpen, setCommentDrawerOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState<Report>();
   const [reportingYearFilter, setReportingYearFilter] = useState(ALL_YEARS);
-  const { email: userEmail, userRole } = useStore().user ?? {};
+  const { email: userEmail, userRole, userIsAdmin } = useStore().user ?? {};
   const flags = useFlags();
   const userCanStartReport =
     [UserRoles.ADMIN, UserRoles.PROJECT_OFFICER].includes(
@@ -165,34 +164,33 @@ export const AdminDashboard = () => {
     setStatesHandler(remainingTags);
   };
 
-  const openCommentsDrawer = (report: Report) => {
-    setSelectedReport(report);
-    setCommentDrawerOpen(true);
-  };
-
-  const closeCommentsDrawer = (shouldReload?: boolean) => {
+  const closeCommentsModal = (shouldReload?: boolean) => {
     setSelectedReport(undefined);
-    setCommentDrawerOpen(false);
     if (shouldReload) reloadReports(ReportType.PASRR);
   };
 
   const buildRows = (reports: Report[]) => {
     return reports.map((report) => {
       const columnAction = (
-        <HStack>
+        <HStack justify="center">
           <Button
             variant="outline"
             onClick={() => navigate(reportBasePath(report))}
+            aria-label={`View ${report.name} report`}
           >
-            View Report
+            View
           </Button>
-          <Button
-            variant="link"
-            fontWeight="bold"
-            onClick={() => openCommentsDrawer(report)}
-          >
-            Update Status
-          </Button>
+          {userIsAdmin && (
+            <Button
+              variant="link"
+              fontWeight="bold"
+              // The link style lets text wrap, but this should stay on one line
+              sx={{ textWrap: "nowrap" }}
+              onClick={() => setSelectedReport(report)}
+            >
+              Update Status
+            </Button>
+          )}
         </HStack>
       );
 
@@ -383,10 +381,10 @@ export const AdminDashboard = () => {
         )}
       </Stack>
       {selectedReport && (
-        <ReportCommentDrawer
+        <ReportCommentModal
           modalDisclosure={{
-            isOpen: commentDrawerOpen,
-            onClose: closeCommentsDrawer,
+            isOpen: true,
+            onClose: closeCommentsModal,
           }}
           selectedReport={selectedReport}
         />

@@ -48,7 +48,7 @@ export const Modal = ({
           <Button
             leftIcon={<Image src={closeIcon} alt="Close" />}
             variant="link"
-            onClick={modalDisclosure.onClose}
+            onClick={() => modalDisclosure.onClose()}
             fontWeight="bold"
           >
             Close
@@ -81,7 +81,7 @@ export const Modal = ({
             <Button
               sx={sx.close}
               variant="link"
-              onClick={modalDisclosure.onClose}
+              onClick={() => modalDisclosure.onClose()}
               fontWeight="bold"
             >
               {content.closeButtonText}

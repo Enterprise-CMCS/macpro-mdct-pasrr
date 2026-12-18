@@ -1,3 +1,4 @@
+import { ReportStatus } from "@pasrr/shared";
 import { EMAIL_TRIGGERS } from "./email";
 import { getEmailTemplate } from "./emailTemplates";
 
@@ -44,6 +45,14 @@ describe("emailTemplate util", () => {
         }),
       })
     );
+  });
+
+  test("report status template shows a completed report as Completed", () => {
+    const template = getEmailTemplate(EMAIL_TRIGGERS.REPORT_STATUS_CHANGE, {
+      ...genericData,
+      status: ReportStatus.COMPLETED,
+    });
+    expect(template?.Message.Body.Text.Data).toContain("New status: Completed");
   });
 
   test("returns request feedback template for request feedback trigger", () => {

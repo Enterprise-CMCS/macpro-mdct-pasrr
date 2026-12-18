@@ -19,9 +19,9 @@ export const useBreakpoint = (): { [key: string]: boolean } => {
     useMediaQuery([
       // mobile (<=35em|560px)
       `(max-width: ${pxBreaks.sm}px)`,
-      // tablet (>35em|560px and <=55em|880px)
+      // tablet (>35em|560px and <=61em|976px)
       `(min-width: ${pxBreaks.sm + 1}px) and (max-width: ${pxBreaks.md}px)`,
-      // desktop (>55em|880px)
+      // desktop (>61em|976px)
       `(min-width: ${pxBreaks.md + 1}px)`,
       // ultrawide (>100em|1600px)
       `(min-width: ${pxBreaks.xl + 1}px)`,
@@ -36,8 +36,8 @@ export const makeMediaQueryClasses = (): string => {
     useBreakpoint();
 
   const mobileClass: string = isMobile ? "mobile" : ""; // mobile (<=35em|560px)
-  const tabletClass: string = isTablet ? "tablet" : ""; // tablet (>35em|560px and <=55em|880px)
-  const desktopClass: string = isDesktop ? "desktop" : ""; // desktop (>55em|880px)
+  const tabletClass: string = isTablet ? "tablet" : ""; // tablet (>35em|560px and <=61em|976px)
+  const desktopClass: string = isDesktop ? "desktop" : ""; // desktop (>61em|976px)
   const ultrawideClass: string = isUltrawide ? "ultrawide" : ""; // ultrawide (>100em|1600px)
   const sidebarWideClass: string = isSidebarWide ? "sidebarwide" : ""; // ultrawide (>100em|1600px)
 

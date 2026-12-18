@@ -1,0 +1,415 @@
+import { MockedFunction } from "vitest";
+import { ReportCommentModal } from "./ReportCommentModal";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { testA11yAct } from "utils/testing/commonTests";
+import { Comment, CommentType, ReportStatus } from "@pasrr/shared";
+import { completeReport, releaseReport, useStore } from "utils";
+import {
+  mockAdminUserStore,
+  mockHelpDeskUserStore,
+  mockUseStore,
+} from "utils/testing/setupTest";
+import { useFlags } from "launchdarkly-react-client-sdk";
+import { mockReport } from "utils/testing/mockForm";
+
+const mockGetComments = vi.fn().mockResolvedValue([
+  {
+    contextId: "mockContextId",
+    created: 123456,
+    id: "mock_commentId",
+    author: "Mock Author",
+    authorEmail: "mockEmail",
+    isInternal: false,
+    comment: "Mock comment",
+    type: CommentType.REPORT,
+  } as Comment,
+]);
+
+const mockCreateComment = vi.fn().mockResolvedValue({
+  contextId: "mockContextId",
+  created: 123456,
+  id: "mock_commentId",
+  author: "Mock Author",
+  authorEmail: "mockEmail",
+  isInternal: false,
+  comment: "Mock comment",
+} as Comment);
+
+vi.mock("utils/api/requestMethods/commentMethods", () => ({
+  getComments: (contextId: string, state: string) =>
+    mockGetComments(contextId, state),
+  createComment: (contextId: string, state: string, bodyParams: any) =>
+    mockCreateComment(contextId, state, bodyParams),
+}));
+
+vi.mock("utils/state/useStore");
+window.HTMLElement.prototype.scrollIntoView = vi.fn();
+const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
+
+vi.mock("launchdarkly-react-client-sdk");
+const mockFlags = vi.mocked(useFlags);
+
+vi.mock("utils/api/requestMethods/report");
+const mockReleaseReport = vi.mocked(releaseReport);
+const mockCompleteReport = vi.mocked(completeReport);
+
+const mockCloseHandler = vi.fn();
+
+const mockSubmittedReport = {
+  ...mockReport,
+  status: ReportStatus.SUBMITTED,
+};
+
+const ReportCommentModalComponent = (report = mockReport) => (
+  <ReportCommentModal
+    modalDisclosure={{
+      isOpen: true,
+      onClose: mockCloseHandler,
+    }}
+    selectedReport={report}
+  />
+);
+
+const renderReportCommentModalComponent = async (report = mockReport) => {
+  render(ReportCommentModalComponent(report));
+  await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
+  // Comments are only fetched when the showAddCommentsUi flag is on
+  await waitFor(() =>
+    expect(screen.queryByText("Comments loading...")).not.toBeInTheDocument()
+  );
+};
+describe("ReportCommentModal component", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockedUseStore.mockReturnValue(mockAdminUserStore);
+    // showAddCommentsUi is off by default, so the comment UI is hidden
+    mockFlags.mockReturnValue({});
+  });
+  describe("unsubmitted report", () => {
+    beforeEach(async () => {
+      await renderReportCommentModalComponent();
+    });
+    test("shows the contents", () => {
+      expect(
+        screen.getByRole("heading", { name: "Update report status" })
+      ).toBeVisible();
+      expect(
+        screen.getByText(
+          'CMS Business Owner Representatives, Approvers, and Project Officers can update the status of a report after the state submits it. Select "Completed" when you finish your review or "Unlock" to send it back to the state for edits.'
+        )
+      ).toBeVisible();
+      expect(screen.getAllByLabelText("Status")[1]).toBeVisible();
+    });
+
+    test("does not show a requirement tag on the status dropdown", () => {
+      expect(screen.queryByText("Required")).not.toBeInTheDocument();
+      expect(screen.queryByText(/\(optional\)/)).not.toBeInTheDocument();
+    });
+
+    test("does not fetch or show previous comments", () => {
+      expect(mockGetComments).not.toHaveBeenCalled();
+      expect(screen.queryByText("Comments loading...")).not.toBeInTheDocument();
+      expect(screen.queryByText("Previous Comments")).not.toBeInTheDocument();
+    });
+
+    test("hides the comment UI", () => {
+      expect(
+        screen.queryByRole("heading", { name: "Add comment to report" })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("External or Internal Comment")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("textbox", { name: /Comment/i })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Add comment" })
+      ).not.toBeInTheDocument();
+    });
+
+    test("Modal top close button closes without reloading reports", async () => {
+      await userEvent.click(screen.getByRole("button", { name: /Close/ }));
+      expect(mockCloseHandler).toHaveBeenCalledTimes(1);
+      expect(mockCloseHandler).toHaveBeenCalledWith();
+    });
+
+    test("Modal bottom cancel button closes without reloading reports", async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(mockCloseHandler).toHaveBeenCalledTimes(1);
+      expect(mockCloseHandler).toHaveBeenCalledWith();
+    });
+
+    test("Status dropdown and Update Status button disabled for unsubmitted report", async () => {
+      const statusDropdown = screen.getAllByLabelText("Status")[1];
+      expect(statusDropdown).toBeDisabled();
+      expect(
+        screen.getByText(
+          "You can only update the status of a submitted report."
+        )
+      ).toBeVisible();
+      expect(
+        screen.getByRole("button", { name: "Update Status" })
+      ).toBeDisabled();
+    });
+  });
+  describe("submitted report", () => {
+    beforeEach(async () => {
+      await renderReportCommentModalComponent(mockSubmittedReport);
+    });
+
+    test("does not show the submitted-only hint", () => {
+      expect(
+        screen.queryByText(
+          "You can only update the status of a submitted report."
+        )
+      ).not.toBeInTheDocument();
+    });
+
+    test("Admin must select a new status to submit", async () => {
+      await userEvent.click(
+        screen.getByRole("button", { name: "Update Status" })
+      );
+      expect(screen.getByText("A new status is required.")).toBeVisible();
+      expect(mockReleaseReport).not.toHaveBeenCalled();
+      expect(mockCompleteReport).not.toHaveBeenCalled();
+      expect(mockCreateComment).not.toHaveBeenCalled();
+
+      // The error clears once a new status is selected
+      await userEvent.click(screen.getAllByLabelText("Status")[1]);
+      await userEvent.click(screen.getByRole("option", { name: "Completed" }));
+      expect(
+        screen.queryByText("A new status is required.")
+      ).not.toBeInTheDocument();
+    });
+
+    test.each([
+      { option: "Unlock", statusCall: mockReleaseReport },
+      { option: ReportStatus.COMPLETED, statusCall: mockCompleteReport },
+    ])(
+      "Admin can change a submitted report to $option",
+      async ({ option, statusCall }) => {
+        const statusDropdown = screen.getAllByLabelText("Status")[1];
+        expect(statusDropdown).toBeEnabled();
+        await userEvent.click(statusDropdown);
+        await userEvent.click(screen.getByRole("option", { name: option }));
+        await userEvent.click(
+          screen.getByRole("button", { name: "Update Status" })
+        );
+        expect(statusCall).toHaveBeenCalledWith(mockSubmittedReport);
+        expect(mockCreateComment).toHaveBeenCalledWith(
+          mockSubmittedReport.id,
+          mockSubmittedReport.state,
+          {
+            comment: "",
+            type: "report",
+            isInternal: false,
+            statusChange: option,
+          }
+        );
+        expect(mockCloseHandler).toHaveBeenCalledWith(true);
+      }
+    );
+  });
+
+  test("labels the current status the same way the dashboard does", async () => {
+    await renderReportCommentModalComponent({
+      ...mockReport,
+      status: ReportStatus.IN_PROGRESS,
+      submissionCount: 1,
+    });
+    expect(screen.getAllByLabelText("Status")[1]).toHaveTextContent(
+      "In revision"
+    );
+  });
+
+  test("non-admin users cannot update status", async () => {
+    mockedUseStore.mockReturnValue(mockHelpDeskUserStore);
+    await renderReportCommentModalComponent(mockSubmittedReport);
+    expect(screen.queryAllByLabelText("Status")).toHaveLength(0);
+    expect(
+      screen.getByRole("button", { name: "Update Status" })
+    ).toBeDisabled();
+  });
+
+  describe("with showAddCommentsUI flag on", () => {
+    beforeEach(() => {
+      mockFlags.mockReturnValue({ showAddCommentsUi: true });
+    });
+
+    test("shows the comment UI with an optional status", async () => {
+      await renderReportCommentModalComponent();
+      expect(
+        screen.getByRole("heading", { name: "Add comment to report" })
+      ).toBeVisible();
+      expect(
+        screen.getByText(
+          "Below CMS Project Officers can add comments or adjust the report status."
+        )
+      ).toBeVisible();
+      expect(screen.getAllByLabelText("Status (optional)")[1]).toBeVisible();
+      expect(screen.getByText("External or Internal Comment")).toBeVisible();
+      expect(
+        screen.getByRole("textbox", { name: "Comment(optional)" })
+      ).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Add comment" })).toBeEnabled();
+      expect(
+        screen.queryByRole("button", { name: "Update Status" })
+      ).not.toBeInTheDocument();
+    });
+
+    test("fetches and shows previous comments and status changes", async () => {
+      mockGetComments.mockResolvedValueOnce([
+        {
+          contextId: "mockContextId",
+          created: 123456,
+          id: "mock_commentId",
+          author: "CMS User",
+          authorEmail: "mockEmail",
+          isInternal: false,
+          comment: "",
+          statusChange: ReportStatus.COMPLETED,
+        },
+        {
+          contextId: "mockContextId",
+          created: 123456,
+          id: "mock_commentId",
+          author: "CMS User",
+          authorEmail: "mockEmail",
+          isInternal: false,
+          comment: "Second comment from cms user",
+        },
+        {
+          contextId: "mockContextId",
+          created: 123456,
+          id: "mock_commentId",
+          author: "CMS User",
+          authorEmail: "mockEmail",
+          isInternal: false,
+          comment: "First comment from cms user",
+        },
+      ] as Comment[]);
+      await renderReportCommentModalComponent();
+      expect(mockGetComments).toHaveBeenCalledWith(
+        mockReport.id,
+        mockReport.state
+      );
+      expect(screen.getByText("Previous Comments")).toBeVisible();
+      const commentBoxes = screen.getAllByRole("textbox");
+      // new comment box, then two existing comments (no box for an empty
+      // comment with only a status change); most recent comment first
+      expect(commentBoxes).toHaveLength(3);
+      expect(commentBoxes[1]).toHaveValue("Second comment from cms user");
+      expect(commentBoxes[2]).toHaveValue("First comment from cms user");
+      expect(screen.getByText("Status changed to: Completed")).toBeVisible();
+    });
+
+    test("footer Close button closes the modal", async () => {
+      await renderReportCommentModalComponent();
+      // Top close link and footer Close button; no Cancel button
+      const closeButtons = screen.getAllByRole("button", { name: "Close" });
+      expect(closeButtons).toHaveLength(2);
+      expect(
+        screen.queryByRole("button", { name: "Cancel" })
+      ).not.toBeInTheDocument();
+      await userEvent.click(closeButtons[1]);
+      expect(mockCloseHandler).toHaveBeenCalledTimes(1);
+      expect(mockCloseHandler).toHaveBeenCalledWith();
+      expect(mockCreateComment).not.toHaveBeenCalled();
+    });
+
+    test("admin user can save an external comment", async () => {
+      await renderReportCommentModalComponent();
+      await userEvent.type(
+        screen.getByRole("textbox", { name: "Comment(optional)" }),
+        "Test comment"
+      );
+      await userEvent.click(screen.getByText("External (Shared with States)"));
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(mockCreateComment).toHaveBeenCalledWith(
+        mockReport.id,
+        mockReport.state,
+        {
+          comment: "Test comment",
+          type: "report",
+          isInternal: false,
+        }
+      );
+    });
+
+    test("admin user can make internal comments", async () => {
+      await renderReportCommentModalComponent();
+      await userEvent.type(
+        screen.getByRole("textbox", { name: "Comment(optional)" }),
+        "Test comment"
+      );
+      await userEvent.click(screen.getByText("Internal (CMS Only)"));
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(mockCreateComment).toHaveBeenCalledWith(
+        mockReport.id,
+        mockReport.state,
+        {
+          comment: "Test comment",
+          type: "report",
+          isInternal: true,
+        }
+      );
+    });
+
+    test("admin user gets error if they do not select a comment type", async () => {
+      await renderReportCommentModalComponent();
+      await userEvent.type(
+        screen.getByRole("textbox", { name: "Comment(optional)" }),
+        "Test comment"
+      );
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(screen.getByText("Please select a comment type.")).toBeVisible();
+      expect(mockCreateComment).not.toHaveBeenCalled();
+    });
+
+    test("admin user must change status or provide a comment to submit", async () => {
+      await renderReportCommentModalComponent();
+      await userEvent.click(screen.getByText("External (Shared with States)"));
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(
+        screen.getByText("Must change Status or provide a Comment to submit.")
+      ).toBeVisible();
+      expect(mockCreateComment).not.toHaveBeenCalled();
+    });
+
+    test("admin user can complete a submitted report", async () => {
+      await renderReportCommentModalComponent(mockSubmittedReport);
+      await userEvent.click(screen.getAllByLabelText("Status (optional)")[1]);
+      await userEvent.click(screen.getByRole("option", { name: "Completed" }));
+      await userEvent.click(screen.getByText("External (Shared with States)"));
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(mockCompleteReport).toHaveBeenCalled();
+      expect(mockCreateComment).toHaveBeenCalledWith(
+        mockSubmittedReport.id,
+        mockSubmittedReport.state,
+        {
+          comment: "",
+          type: "report",
+          isInternal: false,
+          statusChange: ReportStatus.COMPLETED,
+        }
+      );
+    });
+
+    test("state user must leave a comment to submit", async () => {
+      mockedUseStore.mockReturnValue(mockUseStore);
+      await renderReportCommentModalComponent();
+      expect(screen.getByRole("textbox", { name: "Comment" })).toBeEnabled();
+      await userEvent.click(screen.getByText("Add comment"));
+      expect(screen.getByText("A comment is required.")).toBeVisible();
+    });
+
+    test("other users can never edit comment", async () => {
+      mockedUseStore.mockReturnValue(mockHelpDeskUserStore);
+      await renderReportCommentModalComponent();
+      expect(screen.getByRole("textbox", { name: "Comment" })).toBeDisabled();
+    });
+  });
+
+  testA11yAct(ReportCommentModalComponent());
+});
