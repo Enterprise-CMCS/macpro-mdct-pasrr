@@ -9,16 +9,11 @@ vi.mock("utils/state/useStore");
 const mockedUseStore = useStore as unknown as MockedFunction<typeof useStore>;
 const mockSetModalComponent = vi.fn();
 const mockSetModalOpen = vi.fn();
-const getReportZipFile = vi.fn();
 
 const mockNavigate = vi.fn();
 vi.mock("react-router", async (importOriginal) => ({
   ...(await importOriginal()),
   useNavigate: () => mockNavigate,
-}));
-
-vi.mock("utils/other/fileUtils", () => ({
-  getReportZipFile: () => getReportZipFile,
 }));
 
 const report = {
@@ -51,9 +46,6 @@ describe("SubmissionBar", () => {
     });
     test("SubmissionBar renders", () => {
       expect(
-        screen.getByRole("button", { name: "ZIP Attachment Files" })
-      ).toBeVisible();
-      expect(
         screen.getByRole("button", { name: "Submit PASRR Report" })
       ).toBeVisible();
     });
@@ -64,15 +56,6 @@ describe("SubmissionBar", () => {
       await userEvent.click(submitBtn);
       waitFor(() => {
         expect(mockSetModalOpen).toHaveBeenCalled();
-      });
-    });
-    test("Click Zip Files", async () => {
-      const zipFilesBtn = screen.getByRole("button", {
-        name: "ZIP Attachment Files",
-      });
-      await userEvent.click(zipFilesBtn);
-      waitFor(() => {
-        expect(getReportZipFile).toHaveBeenCalled();
       });
     });
   });

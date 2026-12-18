@@ -19,10 +19,6 @@ import {
   CreateReportOptions,
   PasrrSubType,
   Comment,
-  getExtension,
-  isAllowedFileExtension,
-  ZipRequestTypes,
-  ZipRequestBody,
   CommentType,
   dropdownEmptyLabel,
   FieldGroupElement,
@@ -160,36 +156,6 @@ const accordionTemplateSchema = object().shape({
   value: string().required(),
 });
 
-const hasAllowedFileExtension = (value?: string) => {
-  const ext = getExtension(value ?? "");
-  return !!ext && isAllowedFileExtension(ext);
-};
-
-export const uploadListPropSchema = object().shape({
-  name: string()
-    .transform((value) => (value === "" ? undefined : value))
-    .default("Uploaded File")
-    .required()
-    .test(
-      "allowed-extension",
-      "Unsupported file type",
-      hasAllowedFileExtension
-    ),
-  size: number().required(),
-  fileId: string()
-    .required()
-    .test("allowed-extension", "Unsupported file type", hasAllowedFileExtension)
-    .test(
-      "matches-name-extension",
-      "fileId extension must match name extension",
-      function (fileId) {
-        const nameExt = getExtension(this.parent.name ?? "");
-        const fileIdExt = getExtension(fileId ?? "");
-        return !!nameExt && nameExt === fileIdExt;
-      }
-    ),
-});
-
 const getPageElementSchema = (value: PageElement): Schema => {
   if (!value.type) {
     throw new Error("ElementType is missing");
@@ -229,8 +195,6 @@ const getPageElementSchema = (value: PageElement): Schema => {
       return submissionParagraphSchema;
     case ElementType.ListInput:
       return listInputTemplateSchema;
-    case ElementType.AttachmentArea:
-      return attachmentAreaSchema;
     case ElementType.AccordionGroup:
       return accordionGroupTemplateSchema;
     case ElementType.ActionTable:
@@ -299,14 +263,6 @@ const buttonLinkTemplateSchema = object().shape({
   label: string().required(),
   to: string().required(),
   style: string().optional(),
-});
-
-const attachmentAreaSchema = object().shape({
-  type: string().required().matches(new RegExp(ElementType.AttachmentArea)),
-  ...inputElementSchema,
-  answer: array().of(uploadListPropSchema),
-  subLabel: string().notRequired(),
-  message: string().notRequired(),
 });
 
 const ActionElementsSchema = {
@@ -500,38 +456,6 @@ export const isCreateReportOptions = (
     .noUnknown();
 
   return createReportOptionsValidationSchema.isValidSync(obj, {
-    stripUnknown: false,
-    strict: true,
-  });
-};
-
-export const isZipRequestBody = (
-  obj: object | undefined
-): obj is ZipRequestBody => {
-  const zipRequestBody = object()
-    .shape({
-      type: mixed<ZipRequestTypes>()
-        .oneOf(Object.values(ZipRequestTypes))
-        .required(),
-      report: object()
-        .shape({
-          state: string().required(),
-          id: reportId(),
-          reportType: mixed<ReportType>()
-            .oneOf(Object.values(ReportType))
-            .required(),
-        })
-        .when("type", {
-          is: ZipRequestTypes.REPORT,
-          then: (schema) =>
-            schema.required("Report information required for REPORT zip"),
-          otherwise: (schema) => schema.notRequired(),
-        }),
-    })
-    .required()
-    .noUnknown();
-
-  return zipRequestBody.isValidSync(obj, {
     stripUnknown: false,
     strict: true,
   });

@@ -37,6 +37,11 @@ describe("NotificationsPage component", () => {
       expect(mockGetRecipients).toHaveBeenCalled();
     });
 
+    test("description mentions report comments but not attachments", () => {
+      expect(screen.getByText(/make comments on reports\./)).toBeVisible();
+      expect(screen.queryByText(/attachments/i)).not.toBeInTheDocument();
+    });
+
     test("add email modal opens and has inputs", async () => {
       const addEmailButton = screen.getByRole("button", { name: "Add email" });
       await userEvent.click(addEmailButton);

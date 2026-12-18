@@ -120,38 +120,6 @@ export const scanLiteReports = async () => {
   return (items as ReportTableItem[]).filter(isStoredReport).map(toLiteReport);
 };
 
-// Used for zip building - Searches 2 ways. All for one state, or all for one quarter
-export const scanAndCompileReports = async (
-  reportSubTypes: string[] | undefined,
-  state: StateAbbr | undefined
-) => {
-  const response = paginateScan(
-    { client: dynamoClient },
-    {
-      TableName: reportTable,
-    }
-  );
-
-  const items = (await collectPageItems(response)) as ReportTableItem[];
-
-  // Group items into subarrays by report, then build normally
-  const getId = (item: ReportTableItem) => item["sortKey"].split("#")[0];
-  const groupedItems = Object_groupBy(items, getId);
-
-  const groupedReports = (Object.values(groupedItems) as ReportTableItem[][])
-    .map(mergeReportPages)
-    .filter((report) => !!report);
-  const filteredReports = groupedReports.filter(
-    (report) =>
-      (!state || report.state == state) &&
-      (!reportSubTypes ||
-        reportSubTypes.length === 0 ||
-        reportSubTypes.includes(report.subTypeKey))
-  );
-
-  return filteredReports;
-};
-
 /** Is this item a StoredReport or StoredPage? */
 function isStoredReport(item: ReportTableItem): item is StoredReport {
   return item.id === item.sortKey;
@@ -238,24 +206,3 @@ type StoredPage = ReportPage & {
   pKey: StoredReport["pKey"];
   sortKey: `${Report["id"]}#${ReportPage["id"]}`;
 };
-
-/**
- * Ponyfill for `Object.groupBy`, which _should_ be safe in Node 21+.
- *
- * But TS is complaining. Replace me when we're targeting ES2024, please.
- */
-function Object_groupBy<TKey extends string | number | symbol, TItem>(
-  items: Iterable<TItem>,
-  selector: (item: TItem) => TKey
-) {
-  const groups: Partial<Record<TKey, TItem[]>> = {};
-  for (let item of items) {
-    const key = selector(item);
-    if (key in groups) {
-      groups[key]!.push(item);
-    } else {
-      groups[key] = [item];
-    }
-  }
-  return groups;
-}

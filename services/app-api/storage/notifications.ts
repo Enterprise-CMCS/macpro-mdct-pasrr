@@ -18,7 +18,7 @@ export const putNotification = async (body: NotificationBody) => {
 export type NotificationBody = {
   recipient: string;
   created: number;
-  contextId: string; // report id or attachment id
+  contextId: string; // report id
   emailId: string;
   state: StateAbbr;
   recipients: {

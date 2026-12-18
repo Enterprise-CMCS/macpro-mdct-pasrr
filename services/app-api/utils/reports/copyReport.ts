@@ -9,10 +9,6 @@ import {
   PageStatus,
   FieldGroupTemplate,
 } from "@pasrr/shared";
-import KSUID from "ksuid";
-import { queryUpload, batchPutUploads } from "../../storage/upload";
-import { UploadData } from "../../types/uploads";
-import s3 from "../../libs/s3-lib";
 
 // TODO: populate with PASRR element/page ids that should not carry answers
 // forward when a report is copied, once the PASRR report schema is defined.
@@ -113,67 +109,6 @@ const copyAnswer = (
   }
 };
 
-export const copyAttachments = async (newReport: Report) => {
-  const { pages, copyFromReportId, state, type, id } = newReport;
-  const uploadsToCopy = [];
-
-  // Copy attachment-area uploads (including those nested in accordion groups)
-  for (const page of pages) {
-    if (!page.elements) continue;
-    const elements = page.elements.flatMap((element) =>
-      "accordions" in element
-        ? element.accordions.flatMap((accordion) => accordion.elements)
-        : [element]
-    );
-    for (const element of elements) {
-      if (element.type === ElementType.AttachmentArea && "answer" in element) {
-        for (const answer of element.answer!) {
-          const newFileId = `${KSUID.randomSync().string}_${answer.name}`;
-          uploadsToCopy.push({
-            fileId: newFileId,
-            previousReportId: copyFromReportId,
-            previousFileId: answer.fileId,
-            uploadedState: state,
-          });
-
-          // mutating the answer to new fileId
-          answer.fileId = newFileId;
-        }
-      }
-    }
-  }
-
-  const uploadsToBatchPut: UploadData[] = [];
-
-  // Update uploads in DynamoDB and copy files in S3
-  for (const upload of uploadsToCopy) {
-    const results = await queryUpload(
-      upload.previousFileId,
-      upload.uploadedState
-    );
-    if (!results.Items || results.Items.length === 0) {
-      console.error(
-        `No upload found for fileId: ${upload.previousFileId} and state: ${upload.uploadedState}`
-      );
-      continue;
-    }
-
-    const previousUpload = results.Items[0];
-    uploadsToBatchPut.push({
-      ...previousUpload,
-      ...upload,
-    } as UploadData);
-
-    await s3.copyObject({
-      Bucket: process.env.attachmentsBucketName,
-      CopySource: `${process.env.attachmentsBucketName}/${type}/${state}/${copyFromReportId}/${previousUpload.fileId}`,
-      Key: `${type}/${state}/${id}/${upload.fileId}`,
-    });
-  }
-
-  await batchPutUploads(uploadsToBatchPut);
-};
-
 export const copyReport = async (newReport: Report) => {
   const { copyFromReportId, pages: newPages, state, type, subType } = newReport;
   const reportToCopy = await getReportFromDatabase(
@@ -198,6 +133,4 @@ export const copyReport = async (newReport: Report) => {
       copyAnswer(oldPage.elements, newElements, subType, newPage?.status);
     }
   }
-
-  await copyAttachments(newReport);
 };

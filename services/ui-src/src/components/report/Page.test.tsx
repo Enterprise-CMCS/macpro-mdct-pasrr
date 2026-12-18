@@ -148,12 +148,6 @@ const elements: PageElement[] = [
     required: false,
   },
   {
-    type: ElementType.AttachmentArea,
-    id: "mock_attachmentAreaId",
-    label: "Attachment area label",
-    required: true,
-  },
-  {
     type: ElementType.ListInput,
     fieldLabel: "",
     buttonText: "button",

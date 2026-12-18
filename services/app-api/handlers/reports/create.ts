@@ -25,7 +25,10 @@ export const createReport = handler(
     }
 
     let nextReportKey = "A1"; // default first report key
-    const reports = await queryReportsForState(reportType, state);
+    // Only reports in the same reporting year are part of this report's chain
+    const reports = (await queryReportsForState(reportType, state)).filter(
+      (report) => report.reportingYear === reportingYear
+    );
     let latestReportId;
 
     if (reports.length > 0) {

@@ -6,7 +6,6 @@ export { Banner } from "./alerts/Banner";
 // app
 export { App } from "./app/App";
 export { Error } from "./app/Error";
-//attachments
 // layout
 export { HomePage } from "./layout/HomePage";
 export { Header } from "./layout/Header";
@@ -36,7 +35,6 @@ export { CheckboxField } from "./fields/CheckboxField";
 export { TextField } from "./fields/TextField";
 export { TextAreaField } from "./fields/TextAreaField";
 export { ListInput } from "./fields/ListInput";
-export { AttachmentArea } from "./fields/AttachmentArea";
 export { AccordionGroup } from "./fields/AccordionGroup";
 export { ActionTable } from "./fields/ActionTable";
 export { FieldGroup } from "./fields/FieldGroup";
@@ -69,6 +67,7 @@ export { Menu } from "./menus/Menu";
 export { MenuOption } from "./menus/MenuOption";
 // modals
 export { Modal } from "./modals/Modal";
+export { AdminCreateReportModal } from "./modals/AdminCreateReportModal";
 export { CreateReportModal } from "./modals/CreateReportModal";
 // Redirects
 export { PostLogoutRedirect } from "./PostLogoutRedirect/index";

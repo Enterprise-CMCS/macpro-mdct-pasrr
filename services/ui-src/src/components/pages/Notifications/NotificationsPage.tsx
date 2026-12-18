@@ -441,7 +441,7 @@ export const NotificationsPage = () => {
           Officers to the states they manage. By making these assignments POs
           will have a filtered view of their states reports as well as receive
           email notifications when states submit reports or make comments on
-          reports and attachments.
+          reports.
         </Text>
         <Accordion allowToggle={true} defaultIndex={[-1]} sx={sx.accordion}>
           <AccordionItem label={accordionContent.label}>
