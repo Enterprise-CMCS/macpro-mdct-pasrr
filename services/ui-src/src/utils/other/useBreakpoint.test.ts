@@ -7,7 +7,7 @@ vi.mock("@chakra-ui/react", () => ({
   useTheme: () => ({
     breakpoints: {
       sm: "35em",
-      md: "60em",
+      md: "61em",
       lg: "75em",
       xl: "100em",
     },
@@ -22,7 +22,7 @@ describe("utils/useBreakpoint", () => {
       const pxBreaks = convertBreakpoints();
       expect(pxBreaks).toEqual({
         sm: 560,
-        md: 960,
+        md: 976,
         lg: 1200,
         xl: 1600,
       });
@@ -38,14 +38,14 @@ describe("utils/useBreakpoint", () => {
     });
 
     test("Tablet media query class calculated correctly", () => {
-      // return value if window.innerWidth >35em|560px && <=60em|960px
+      // return value if window.innerWidth >35em|560px && <=61em|976px
       mockedUseMQ.mockImplementation((): any => [false, true, false, false]);
       const mqClasses = makeMediaQueryClasses();
       expect(mqClasses).toEqual("tablet");
     });
 
     test("Desktop media query class calculated correctly", () => {
-      // return value if window.innerWidth >60em|960px
+      // return value if window.innerWidth >61em|976px
       mockedUseMQ.mockImplementation((): any => [false, false, true, false]);
       const mqClasses = makeMediaQueryClasses();
       expect(mqClasses).toEqual("desktop");
