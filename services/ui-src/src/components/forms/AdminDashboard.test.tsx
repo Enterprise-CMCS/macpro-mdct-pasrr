@@ -255,7 +255,9 @@ describe("<AdminDashboard />", () => {
     await waitFor(() => {
       expect(screen.getByText("plan id")).toBeVisible();
     });
-    const reportBtn = screen.getAllByRole("button", { name: "View Report" });
+    const reportBtn = screen.getAllByRole("button", {
+      name: /^View .+ report$/,
+    });
     await userEvent.click(reportBtn[0]);
     expect(mockUseNavigate).toHaveBeenCalled();
   });
@@ -280,7 +282,7 @@ describe("Update Status link", () => {
     // Wait for the rows so a missing link isn't just rows still loading
     await waitFor(() =>
       expect(
-        screen.getAllByRole("button", { name: "View Report" })
+        screen.getAllByRole("button", { name: /^View .+ report$/ })
       ).toHaveLength(2)
     );
   };
