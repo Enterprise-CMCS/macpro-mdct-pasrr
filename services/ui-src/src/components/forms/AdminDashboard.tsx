@@ -184,6 +184,8 @@ export const AdminDashboard = () => {
             <Button
               variant="link"
               fontWeight="bold"
+              // The link style lets text wrap, but this should stay on one line
+              sx={{ textWrap: "nowrap" }}
               onClick={() => setSelectedReport(report)}
             >
               Update Status
