@@ -93,11 +93,15 @@ export const ExportedReportWrapper = ({ section }: Props) => {
   const expandedElements = expandCheckedChildren(sectionElements);
 
   const elements =
-    expandedElements?.map((element) => {
+    expandedElements?.map((element, index) => {
+      const next = expandedElements[index + 1];
       return {
         indicator: "label" in element ? (element.label ?? "") : "",
         helperText: getHelperText(element),
-        response: renderElements(element),
+        response: renderElements(
+          element,
+          next?.type === ElementType.SummationTable ? next.caption : undefined
+        ),
         type: element.type ?? "",
         required: "required" in element ? element.required : false,
       };

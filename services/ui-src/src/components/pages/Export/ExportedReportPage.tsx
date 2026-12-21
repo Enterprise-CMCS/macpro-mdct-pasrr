@@ -15,7 +15,7 @@ import {
   Tr,
 } from "@chakra-ui/react";
 import { formatMonthDayYear, useStore } from "utils";
-import { Report, ReportPages, StateNames } from "@pasrr/shared";
+import { ElementType, Report, ReportPages, StateNames } from "@pasrr/shared";
 import { getReportName } from "types";
 import { ExportedReportBanner, ExportedReportWrapper } from "components";
 import { shouldRender } from "./ExportedReportPageHelpers";
@@ -37,7 +37,7 @@ export const ExportedReportPage = () => {
       <ExportedReportBanner reportName={getReportName(report?.type)} />
       <Box sx={sx.container}>
         {(report && reportPages.length > 0 && (
-          <Flex sx={sx.innerContainer} gap="spacer4">
+          <Flex sx={sx.innerContainer}>
             {/* pdf metadata */}
             <Helmet>
               <title>{reportTitle(report)}</title>
@@ -72,9 +72,8 @@ export const ExportedReportPage = () => {
 };
 
 export const reportTitle = (report: Report) => {
-  return `${StateNames[report.state]} ${getReportName(report.type)} for: ${
-    report.name
-  }`;
+  const year = report.reportingYear;
+  return `${StateNames[report.state]} ${getReportName(report.type)} Annual Report - 01/01/${year}-12/31/${year}`;
 };
 
 export const reportDetails = (report: Report) => {
@@ -82,7 +81,7 @@ export const reportDetails = (report: Report) => {
     <Table variant={"reportDetails"}>
       <Thead>
         <Tr>
-          <Th>Reporting budget period</Th>
+          <Th>Reporting year</Th>
           <Th>Last edited</Th>
           <Th>Edited by</Th>
           <Th>Status</Th>
@@ -90,7 +89,7 @@ export const reportDetails = (report: Report) => {
       </Thead>
       <Tbody>
         <Tr>
-          <Td>{report.budgetPeriod}</Td>
+          <Td>{report.reportingYear}</Td>
           <Td>{formatMonthDayYear(report.lastEdited!)}</Td>
           <Td>{report.lastEditedBy}</Td>
           <Td>{report.status}</Td>
@@ -105,16 +104,31 @@ export const reportSubmissionSetUp = (_report: Report) => {
 };
 
 export const renderReportSections = (reportPages: ReportPages) => {
-  return reportPages.filter(shouldRender).map((section, idx) => {
+  const sections = reportPages.filter(shouldRender);
+  const subsectionIds = new Set(
+    sections.flatMap((section) => section.childPageIds ?? [])
+  );
+  return sections.map((section, idx) => {
+    const header = section.elements?.find(
+      (el) => el.type === ElementType.Header
+    );
+    const previous = sections[idx - 1];
+    const followsParent = previous?.childPageIds?.includes(section.id);
+    const isSubsection = subsectionIds.has(section.id);
     return (
-      <Box key={`${section.id}.${idx}`}>
-        <Flex flexDirection="column">
-          <Heading as="h2" variant="h2">
-            {section.title}
-          </Heading>
-          <ExportedReportWrapper section={section} />
-        </Flex>
-      </Box>
+      <Flex
+        mt={followsParent ? 0 : "spacer4"}
+        key={section.id}
+        flexDirection="column"
+      >
+        <Heading
+          as={isSubsection ? "h3" : "h2"}
+          variant={isSubsection ? "subHeader" : "h2"}
+        >
+          {header?.text ?? section.title}
+        </Heading>
+        <ExportedReportWrapper section={section} />
+      </Flex>
     );
   });
 };
@@ -129,6 +143,7 @@ export const sx = {
     "h1, h2, h3": {
       marginBottom: "spacer3",
       color: "black",
+      breakAfter: "avoid",
     },
     h4: {
       color: "black",
