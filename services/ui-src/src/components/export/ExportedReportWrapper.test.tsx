@@ -56,7 +56,21 @@ describe("ExportedReportWrapper", () => {
     expect(screen.getByText("Not answered; Required")).toBeVisible();
   });
 
-  test("shows disposition instructions once and distinguishes missing counts from zero", () => {
+  test("labels an undefined optional response as unanswered", () => {
+    const elements: PageElement[] = [
+      {
+        type: ElementType.TextAreaField,
+        id: "notes",
+        label: "Notes",
+        required: false,
+        answer: undefined,
+      },
+    ];
+    render(<ExportedReportWrapper section={{ ...section, elements }} />);
+    expect(screen.getByText("Not answered; optional")).toBeVisible();
+  });
+
+  test("keeps instructions when the caption differs and distinguishes missing counts from zero", () => {
     const table = getResidentDispositionsPresetRowsAndAnswer({ id: "counts" });
     table.answer.rows[0].push({ id: "counts_numberOfResidents", value: 0 });
     const elements: PageElement[] = [
@@ -69,7 +83,7 @@ describe("ExportedReportWrapper", () => {
       {
         type: ElementType.SummationTable,
         id: "counts",
-        caption: "Resident dispositions",
+        caption: "Disposition counts",
         required: true,
         ...table,
       },

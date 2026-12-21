@@ -33,7 +33,7 @@ export const isUnansweredList = (element: PageElement) =>
   element.type === ElementType.ListInput &&
   !element.answer?.some((item) => item.trim());
 
-export const renderElements = (element: PageElement, tableCaption?: string) => {
+export const renderElements = (element: PageElement, hideSubheader = false) => {
   const { type } = element;
   if (!renderElementList.includes(type)) return;
 
@@ -41,7 +41,7 @@ export const renderElements = (element: PageElement, tableCaption?: string) => {
     case ElementType.SubHeader:
       return (
         <Box key={element.id}>
-          {element.text !== tableCaption && (
+          {!hideSubheader && (
             <Heading as="h3" variant="subHeader">
               {element.text}
             </Heading>
@@ -52,13 +52,11 @@ export const renderElements = (element: PageElement, tableCaption?: string) => {
         </Box>
       );
     case ElementType.Paragraph:
-      if (element.style === "paragraph")
-        return (
-          <Box mb="spacer3" key={element.id}>
-            {parseHtml(element.text)}
-          </Box>
-        );
-      return;
+      return element.style === "paragraph" ? (
+        <Box mb="spacer3" key={element.id}>
+          {parseHtml(element.text)}
+        </Box>
+      ) : undefined;
     case ElementType.ActionTable:
       return ActionTableExport(element);
     case ElementType.AccordionGroup:
@@ -69,8 +67,9 @@ export const renderElements = (element: PageElement, tableCaption?: string) => {
       return SummationTableExport(element);
   }
 
-  if (!("answer" in element) || isUnansweredList(element)) return;
-  return element.answer;
+  return "answer" in element && !isUnansweredList(element)
+    ? element.answer
+    : undefined;
 };
 
 const instructionStyles = {

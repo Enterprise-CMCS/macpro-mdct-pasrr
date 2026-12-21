@@ -38,7 +38,8 @@ export const ExportedReportTable = ({ rows }: Props) => {
       <Tbody>
         {rows.map((row: ReportTableType, idx) => {
           const missing =
-            row.response == null ||
+            row.response === undefined ||
+            row.response === null ||
             (typeof row.response === "string" && !row.response.trim());
           const unansweredText = row.required
             ? requiredAnswerText
