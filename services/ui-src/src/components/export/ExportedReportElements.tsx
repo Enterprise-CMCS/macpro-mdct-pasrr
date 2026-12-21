@@ -1,6 +1,5 @@
 import { Box, Heading } from "@chakra-ui/react";
 import { ElementType, PageElement } from "@pasrr/shared";
-import { notAnsweredText } from "../../constants";
 import { ActionTableExport } from "components/fields/ActionTable";
 import { parseHtml } from "utils";
 import { FieldGroupExport } from "components/fields/FieldGroup";
@@ -70,13 +69,8 @@ export const renderElements = (element: PageElement, tableCaption?: string) => {
       return SummationTableExport(element);
   }
 
-  if (isUnansweredList(element)) return notAnsweredText;
-
-  if (!("answer" in element)) {
-    return notAnsweredText;
-  }
-
-  return element.answer ?? notAnsweredText;
+  if (!("answer" in element) || isUnansweredList(element)) return;
+  return element.answer;
 };
 
 const instructionStyles = {

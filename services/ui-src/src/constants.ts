@@ -21,6 +21,8 @@ export const ErrorMessages = {
 export const PRODUCTION_HOST_DOMAIN = "mdctpasrr.cms.gov";
 
 export const notAnsweredText = "Not answered";
+export const requiredAnswerText = `${notAnsweredText}; Required`;
+export const optionalAnswerText = `${notAnsweredText}; optional`;
 export const autoPopulatedText = "Auto-populates from previous response";
 export const autoCalculatesText = "Auto-calculates from previous response";
 

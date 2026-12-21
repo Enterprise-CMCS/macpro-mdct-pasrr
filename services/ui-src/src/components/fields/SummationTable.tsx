@@ -23,7 +23,7 @@ import {
   unmaskByType,
 } from "utils/validation/inputValidation";
 import { ResponsiveTable } from "components/tables/ResponsiveTable";
-import { notAnsweredText } from "../../constants";
+import { requiredAnswerText, optionalAnswerText } from "../../constants";
 import cancelPrimary from "assets/icons/cancel/icon_cancel_primary.svg";
 import addPrimary from "assets/icons/add/icon_add_blue.svg";
 import addGray from "assets/icons/add/icon_add_gray.svg";
@@ -418,8 +418,8 @@ export const SummationTableExport = (element: SummationTableTemplate) => {
       const cell = answerRow.find((cell) => cell.id === header.id);
       if (!cell || isEmptyValue(cell.value)) {
         return (
-          <Text as="span" color="error_darker">
-            {notAnsweredText}
+          <Text as="span" color={element.required ? "error_darker" : undefined}>
+            {element.required ? requiredAnswerText : optionalAnswerText}
           </Text>
         );
       }
