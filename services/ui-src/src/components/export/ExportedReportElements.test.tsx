@@ -19,6 +19,22 @@ describe("Test ExportedReportElements", () => {
     render(element);
     expect(screen.getByText("mock sub header")).toBeInTheDocument();
   });
+  test("hides the table subheader but keeps its instructions", () => {
+    render(
+      renderElements(
+        {
+          id: "instructions",
+          type: ElementType.SubHeader,
+          text: "Resident dispositions",
+          helperText: "Include eligible residents.",
+        },
+        true
+      )
+    );
+    expect(screen.queryByText("Resident dispositions")).toBeNull();
+    expect(screen.getByText("Include eligible residents.")).toBeVisible();
+  });
+
   test("render ActionTable element", () => {
     const element = renderElements({
       type: ElementType.ActionTable,

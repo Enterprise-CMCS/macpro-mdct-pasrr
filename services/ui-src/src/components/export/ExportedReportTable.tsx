@@ -9,7 +9,7 @@ import {
   Heading,
   Box,
 } from "@chakra-ui/react";
-import { notAnsweredText } from "../../constants";
+import { requiredAnswerText, optionalAnswerText } from "../../constants";
 import { ElementType } from "@pasrr/shared";
 import { ReactElement } from "react";
 import { parseHtml } from "utils";
@@ -27,15 +27,6 @@ interface Props {
 }
 
 export const ExportedReportTable = ({ rows }: Props) => {
-  const buildRowValues = (element: ReportTableType) => {
-    const text = element.response ?? notAnsweredText;
-    const color =
-      text === notAnsweredText && element.required ? "error_darker" : "";
-    const isOptional =
-      !element.required && text === notAnsweredText ? ", optional" : "";
-    return { text, color, isOptional };
-  };
-
   return (
     <Table variant="export">
       <Thead>
@@ -46,7 +37,13 @@ export const ExportedReportTable = ({ rows }: Props) => {
       </Thead>
       <Tbody>
         {rows.map((row: ReportTableType, idx) => {
-          const value = buildRowValues(row);
+          const missing =
+            row.response === undefined ||
+            row.response === null ||
+            (typeof row.response === "string" && !row.response.trim());
+          const unansweredText = row.required
+            ? requiredAnswerText
+            : optionalAnswerText;
           return (
             <Tr key={`${row.indicator}.${idx}`}>
               <Td>
@@ -56,9 +53,8 @@ export const ExportedReportTable = ({ rows }: Props) => {
                 )}
                 {row.type === ElementType.Date && <Text>MM/DD/YYYY</Text>}
               </Td>
-              <Td color={value.color}>
-                {value.text}
-                {value.isOptional}
+              <Td color={missing && row.required ? "error_darker" : undefined}>
+                {missing ? unansweredText : row.response}
               </Td>
             </Tr>
           );

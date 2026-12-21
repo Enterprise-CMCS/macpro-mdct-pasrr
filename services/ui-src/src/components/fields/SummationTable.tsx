@@ -23,7 +23,7 @@ import {
   unmaskByType,
 } from "utils/validation/inputValidation";
 import { ResponsiveTable } from "components/tables/ResponsiveTable";
-import { notAnsweredText } from "../../constants";
+import { requiredAnswerText, optionalAnswerText } from "../../constants";
 import cancelPrimary from "assets/icons/cancel/icon_cancel_primary.svg";
 import addPrimary from "assets/icons/add/icon_add_blue.svg";
 import addGray from "assets/icons/add/icon_add_gray.svg";
@@ -413,22 +413,11 @@ export const SummationTable = (
 
 export const SummationTableExport = (element: SummationTableTemplate) => {
   const headers = element.rows.map((row) => ({ label: row.header }));
-  const buildRow = (answerRow: SummationTableRowAnswerShape) => {
-    return element.rows.map((header) => {
+  const buildRow = (answerRow: SummationTableRowAnswerShape) =>
+    element.rows.map((header) => {
       const cell = answerRow.find((cell) => cell.id === header.id);
-      if (!cell || isEmptyValue(cell.value)) {
-        return (
-          <Text as="span" color="error_darker">
-            {notAnsweredText}
-          </Text>
-        );
-      }
-      return header.type === ElementType.NumberField &&
-        isWholePositiveNumber(cell.value)
-        ? maskByType(MaskType.CommaSeparated, cell.value)
-        : cell.value.toString();
+      return renderExportCell(cell, header.type, element.required);
     });
-  };
 
   const footers = element.answer?.total?.map(buildRow) || [];
   const rows = element.answer?.rows.map(buildRow) || [];
@@ -444,4 +433,21 @@ export const SummationTableExport = (element: SummationTableTemplate) => {
       })}
     </Stack>
   );
+};
+
+const renderExportCell = (
+  cell: SummationTableCellAnswerShape | undefined,
+  type: ElementType,
+  required?: boolean
+) => {
+  if (!cell || isEmptyValue(cell.value)) {
+    return (
+      <Text as="span" color={required ? "error_darker" : undefined}>
+        {required ? requiredAnswerText : optionalAnswerText}
+      </Text>
+    );
+  }
+  return type === ElementType.NumberField && isWholePositiveNumber(cell.value)
+    ? maskByType(MaskType.CommaSeparated, cell.value)
+    : cell.value.toString();
 };

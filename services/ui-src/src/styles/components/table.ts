@@ -301,6 +301,8 @@ const summationVariant = {
 
 const pdfVariant = {
   table: {
+    // Prevent browsers from repeating the total on each printed page of a split table.
+    "@media print": { tfoot: { display: "table-row-group" } },
     th: {
       "&:not([scope='row'])": {
         borderBottomWidth: "2px",

@@ -1,14 +1,9 @@
-import { Heading } from "@chakra-ui/react";
+import { Box, Heading } from "@chakra-ui/react";
 import { ElementType, PageElement } from "@pasrr/shared";
-import { notAnsweredText } from "../../constants";
 import { ActionTableExport } from "components/fields/ActionTable";
 import { parseHtml } from "utils";
 import { FieldGroupExport } from "components/fields/FieldGroup";
 import { SummationTableExport } from "components/fields/SummationTable";
-
-// TODO: add PASRR-specific paragraph ids that should render in exports once
-// the PASRR report schema is defined.
-const specificIds: string[] = [];
 
 //elements that are rendered as part of the table that does not need a unique renderer
 const tableElementList = [
@@ -38,21 +33,30 @@ export const isUnansweredList = (element: PageElement) =>
   element.type === ElementType.ListInput &&
   !element.answer?.some((item) => item.trim());
 
-export const renderElements = (element: PageElement) => {
+export const renderElements = (element: PageElement, hideSubheader = false) => {
   const { type } = element;
   if (!renderElementList.includes(type)) return;
 
   switch (type) {
     case ElementType.SubHeader:
       return (
-        <Heading as="h3" variant="nestedHeading" my="2rem" key={element.id}>
-          {element.text}
-        </Heading>
+        <Box key={element.id}>
+          {!hideSubheader && (
+            <Heading as="h3" variant="subHeader">
+              {element.text}
+            </Heading>
+          )}
+          {element.helperText && (
+            <Box sx={instructionStyles}>{parseHtml(element.helperText)}</Box>
+          )}
+        </Box>
       );
     case ElementType.Paragraph:
-      if (specificIds.includes(element.id))
-        return <div key={element.id}>{parseHtml(element.text)}</div>;
-      return;
+      return element.style === "paragraph" ? (
+        <Box mb="spacer3" key={element.id}>
+          {parseHtml(element.text)}
+        </Box>
+      ) : undefined;
     case ElementType.ActionTable:
       return ActionTableExport(element);
     case ElementType.AccordionGroup:
@@ -63,11 +67,12 @@ export const renderElements = (element: PageElement) => {
       return SummationTableExport(element);
   }
 
-  if (isUnansweredList(element)) return notAnsweredText;
+  return "answer" in element && !isUnansweredList(element)
+    ? element.answer
+    : undefined;
+};
 
-  if (!("answer" in element)) {
-    return notAnsweredText;
-  }
-
-  return element.answer ?? notAnsweredText;
+const instructionStyles = {
+  ul: { paddingLeft: "spacer4" },
+  "p + p, ul + p": { mt: "spacer2" },
 };

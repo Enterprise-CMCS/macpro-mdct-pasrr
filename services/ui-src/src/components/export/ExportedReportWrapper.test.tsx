@@ -3,6 +3,7 @@ import { ExportedReportWrapper } from "./ExportedReportWrapper";
 import {
   ElementType,
   FormPageTemplate,
+  getResidentDispositionsPresetRowsAndAnswer,
   PageElement,
   PageType,
 } from "@pasrr/shared";
@@ -51,6 +52,51 @@ describe("ExportedReportWrapper", () => {
   test("ExportedReportWrapper is visible", () => {
     render(<ExportedReportWrapper section={section} />);
     expect(screen.getByText("Contact title")).toBeInTheDocument();
+    expect(screen.getByText("Not answered; optional")).toBeVisible();
+    expect(screen.getByText("Not answered; Required")).toBeVisible();
+  });
+
+  test("labels an undefined optional response as unanswered", () => {
+    const elements: PageElement[] = [
+      {
+        type: ElementType.TextAreaField,
+        id: "notes",
+        label: "Notes",
+        required: false,
+        answer: undefined,
+      },
+    ];
+    render(<ExportedReportWrapper section={{ ...section, elements }} />);
+    expect(screen.getByText("Not answered; optional")).toBeVisible();
+  });
+
+  test("keeps instructions when the caption differs and distinguishes missing counts from zero", () => {
+    const table = getResidentDispositionsPresetRowsAndAnswer({ id: "counts" });
+    table.answer.rows[0].push({ id: "counts_numberOfResidents", value: 0 });
+    const elements: PageElement[] = [
+      {
+        type: ElementType.SubHeader,
+        id: "instructions",
+        text: "Resident dispositions",
+        helperText: "<ul><li>Include eligible residents.</li></ul>",
+      },
+      {
+        type: ElementType.SummationTable,
+        id: "counts",
+        caption: "Disposition counts",
+        required: true,
+        ...table,
+      },
+    ];
+    render(<ExportedReportWrapper section={{ ...section, elements }} />);
+    expect(
+      screen.queryByRole("heading", { name: "Resident dispositions" })
+    ).toBeNull();
+    expect(screen.getByText("Include eligible residents.")).toBeVisible();
+    expect(screen.getAllByText("Not answered; Required")).toHaveLength(
+      table.answer.rows.length - 1
+    );
+    expect(screen.getAllByText("0")).toHaveLength(2);
   });
 
   test("should recursively expand checked children", () => {
@@ -149,7 +195,9 @@ describe("ExportedReportWrapper", () => {
 
     expect(screen.getAllByRole("row")).toHaveLength(2);
     expect(screen.getByRole("cell", { name: "Data source" })).toBeVisible();
-    expect(screen.getByRole("cell", { name: "Not answered" })).toBeVisible();
+    expect(
+      screen.getByRole("cell", { name: "Not answered; Required" })
+    ).toBeVisible();
   });
 
   test("should expand answers in AccordionGroup types", () => {
