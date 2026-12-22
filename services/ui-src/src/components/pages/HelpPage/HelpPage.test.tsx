@@ -20,14 +20,25 @@ describe("Test HelpPage", () => {
     );
   });
 
+  test("Does not reference a frequently asked questions section", () => {
+    expect(screen.queryByText(/frequently asked questions/i)).toBeNull();
+  });
+
   test("Check for email links", () => {
     const email1 = screen.getByRole("link", { name: "mdct_help@cms.hhs.gov" });
     expect(email1).toHaveAttribute("href", "mailto:mdct_help@cms.hhs.gov");
+    const email2 = screen.getByRole("link", {
+      name: "PASRR_Institutional_Coverage@cms.hhs.gov",
+    });
+    expect(email2).toHaveAttribute(
+      "href",
+      "mailto:PASRR_Institutional_Coverage@cms.hhs.gov"
+    );
     // TODO: Add back in check for reporting guide if needed
-    // const email2 = screen.getByRole("link", {
+    // const guide = screen.getByRole("link", {
     //   name: "State Reporting Guide",
     // });
-    // expect(email2).toHaveAttribute(
+    // expect(guide).toHaveAttribute(
     //   "href",
     //   "http://localhost:3000/PASRR_State Reporting Expectations_Guide V7_6.12.26.pdf"
     // );
