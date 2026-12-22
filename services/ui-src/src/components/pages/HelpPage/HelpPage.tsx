@@ -1,6 +1,9 @@
 import { Box, Flex, Heading, Link, Text } from "@chakra-ui/react";
 import { HelpCard, PageTemplate } from "components";
-import { HELP_DESK_EMAIL_ADDRESS } from "../../../constants";
+import {
+  HELP_DESK_EMAIL_ADDRESS,
+  PASRR_FORM_SUPPORT_EMAIL_ADDRESS,
+} from "../../../constants";
 import { useBreakpoint } from "utils";
 
 export const HelpPage = () => {
@@ -14,7 +17,7 @@ export const HelpPage = () => {
         </Heading>
         <Text>
           Question or feedback? Please email us and we will respond as soon as
-          possible. You can also review our frequently asked questions below.
+          possible.
         </Text>
       </Box>
       <Flex flexDirection="column" gap="spacer4">
@@ -29,7 +32,15 @@ export const HelpPage = () => {
         </HelpCard>
         <HelpCard icon="spreadsheet">
           <Text sx={sx.bodyText}>For questions about the online form:</Text>
-          <Text sx={sx.emailText}>Placeholder</Text>
+          <Text sx={sx.emailText}>
+            Email {!isDesktop && <br />}
+            <Link
+              href={`mailto:${PASRR_FORM_SUPPORT_EMAIL_ADDRESS}`}
+              target="_blank"
+            >
+              {PASRR_FORM_SUPPORT_EMAIL_ADDRESS}
+            </Link>
+          </Text>
         </HelpCard>
       </Flex>
     </PageTemplate>

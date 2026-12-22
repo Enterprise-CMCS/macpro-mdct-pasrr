@@ -27,6 +27,8 @@ export const autoPopulatedText = "Auto-populates from previous response";
 export const autoCalculatesText = "Auto-calculates from previous response";
 
 export const HELP_DESK_EMAIL_ADDRESS = "mdct_help@cms.hhs.gov" as const;
+export const PASRR_FORM_SUPPORT_EMAIL_ADDRESS =
+  "PASRR_Institutional_Coverage@cms.hhs.gov" as const;
 
 export const PASRR_OVERVIEW_URL =
   "https://www.medicaid.gov/medicaid/long-term-services-supports/institutional-long-term-care/preadmission-screening-and-resident-review";
