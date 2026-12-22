@@ -62,7 +62,8 @@
   "resolutions": {
     "@launchdarkly/js-server-sdk-common/semver": "^7.8.6",
     "aws-cdk-lib/minimatch": "^11.0.11",
-    "aws-sdk/uuid": "^11.1.1"
+    "aws-sdk/uuid": "^11.1.1",
+    "jsdom/parse5": "^8.0.1"
   },
   "packageManager": "yarn@4.12.0"
 }
