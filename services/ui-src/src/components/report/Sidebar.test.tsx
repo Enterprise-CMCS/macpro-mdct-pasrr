@@ -193,9 +193,14 @@ describe("Sidebar", () => {
         </Router>
       );
       expect(screen.getByAltText("Collapse subitems")).toBeVisible();
-      expect(screen.getByRole("link", { name: "Child 1" })).toHaveClass(
-        "selected"
-      );
+
+      const currentLink = screen.getByRole("link", { name: "Child 1" });
+      expect(currentLink).toHaveClass("selected");
+      expect(currentLink).toHaveAttribute("aria-current", "true");
+
+      const otherLink = screen.getByRole("link", { name: "Section 2" });
+      expect(otherLink).not.toHaveClass("selected");
+      expect(otherLink).not.toHaveAttribute("aria-current");
     });
 
     test("clicking the arrow collapses the parent, and again reopens it", async () => {
