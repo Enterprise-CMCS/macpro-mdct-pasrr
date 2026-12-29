@@ -31,7 +31,7 @@ describe("NotificationsPage component", () => {
 
     test("renders", () => {
       expect(
-        screen.getByRole("heading", { name: "Notifications Settings" })
+        screen.getByRole("heading", { name: "Notification settings" })
       ).toBeVisible();
       expect(screen.getByRole("button", { name: "Add email" })).toBeVisible();
       expect(mockGetRecipients).toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe("NotificationsPage component", () => {
 
     test("renders recipients in table", () => {
       expect(
-        screen.getByRole("heading", { name: "Notifications Settings" })
+        screen.getByRole("heading", { name: "Notification settings" })
       ).toBeVisible();
       expect(screen.getByRole("table")).toBeVisible();
       expect(screen.getByText(mockRecipient.email)).toBeVisible();

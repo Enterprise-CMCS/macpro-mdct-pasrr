@@ -334,15 +334,15 @@ type NotificationRecipientModalProps = {
   onSubmit: Function;
 };
 
-const headers = [{ label: "Email" }, { label: "States" }, { label: "Actions" }];
+const headers = [{ label: "Email" }, { label: "State" }, { label: "Actions" }];
 
 const accordionContent = {
-  label: "Notification Assignments",
-  content: `<p>Select + add email to input an email address and assign multiple states to a Project Officer. Multiple Project Officers can be assigned to a single state as backups.</p>
-  <br>
-<p>To edit an assignment or adjust states select “Edit”</p>
-<br>
-<p>To remove an email address  select “Delete”</p>
+  label: "Notification assignments",
+  content: `<ul>
+<li>Select + Add email to enter an email address and assign one or more states to a CMS PASRR team member. You can also assign multiple team members to a single state as backups.</li>
+<li>To edit an assignment or adjust states, select Edit.</li>
+<li>To remove an email address, select Delete.</li>
+</ul>
 `,
 };
 
@@ -434,14 +434,12 @@ export const NotificationsPage = () => {
     <PageTemplate>
       <Box>
         <Heading as="h1" id="AdminHeader" tabIndex={-1} sx={sx.headerText}>
-          Notifications Settings
+          Notification settings
         </Heading>
         <Text sx={sx.subHeaderText}>
-          The notification assignments page should be used to assign CMS Project
-          Officers to the states they manage. By making these assignments POs
-          will have a filtered view of their states reports as well as receive
-          email notifications when states submit reports or make comments on
-          reports.
+          Use this page to assign CMS PASRR team members to the states they
+          manage. Assigned team members get a filtered view of reports for their
+          states and receive email notifications when states submit reports.
         </Text>
         <Accordion allowToggle={true} defaultIndex={[-1]} sx={sx.accordion}>
           <AccordionItem label={accordionContent.label}>
