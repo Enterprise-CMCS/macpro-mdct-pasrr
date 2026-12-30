@@ -37,8 +37,8 @@ describe("NotificationsPage component", () => {
       expect(mockGetRecipients).toHaveBeenCalled();
     });
 
-    test("description mentions report comments but not attachments", () => {
-      expect(screen.getByText(/make comments on reports\./)).toBeVisible();
+    test("description mentions report submissions but not attachments", () => {
+      expect(screen.getByText(/when states submit reports\./)).toBeVisible();
       expect(screen.queryByText(/attachments/i)).not.toBeInTheDocument();
     });
 
