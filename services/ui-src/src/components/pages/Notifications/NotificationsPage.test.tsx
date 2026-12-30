@@ -31,14 +31,14 @@ describe("NotificationsPage component", () => {
 
     test("renders", () => {
       expect(
-        screen.getByRole("heading", { name: "Notifications Settings" })
+        screen.getByRole("heading", { name: "Notification settings" })
       ).toBeVisible();
       expect(screen.getByRole("button", { name: "Add email" })).toBeVisible();
       expect(mockGetRecipients).toHaveBeenCalled();
     });
 
-    test("description mentions report comments but not attachments", () => {
-      expect(screen.getByText(/make comments on reports\./)).toBeVisible();
+    test("description mentions report submissions but not attachments", () => {
+      expect(screen.getByText(/when states submit reports\./)).toBeVisible();
       expect(screen.queryByText(/attachments/i)).not.toBeInTheDocument();
     });
 
@@ -114,7 +114,7 @@ describe("NotificationsPage component", () => {
 
     test("renders recipients in table", () => {
       expect(
-        screen.getByRole("heading", { name: "Notifications Settings" })
+        screen.getByRole("heading", { name: "Notification settings" })
       ).toBeVisible();
       expect(screen.getByRole("table")).toBeVisible();
       expect(screen.getByText(mockRecipient.email)).toBeVisible();
